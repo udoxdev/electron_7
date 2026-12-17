@@ -1,0 +1,9 @@
+{
+  "name": "creator-electron-7-levels",
+  "version": "1.0.0",
+  "description": "Creator IT Academy · Electron, урок 7 «Вікно налаштувань»: урок у рівнях, бали, скріни етапів, панель адміна",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

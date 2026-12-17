@@ -1,0 +1,4834 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вікно налаштувань — Electron, урок 7 | Creator IT Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #0a0a0c; --bg-card: #141519; --bg-card-alt: #1b1d24;
+      --creator-orange: #f59e0b; --creator-orange-deep: #ea580c;
+      --ua-blue: #0057b7; --ua-yellow: #ffd700;
+      --text-white: #fff; --text-muted: #d1d5db; --text-dim: #9ca3af;
+      --accent-green: #10b981; --accent-cyan: #06b6d4; --accent-red: #ef4444; --accent-violet: #a78bfa;
+      --react: #9feaf9;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --fs-body: clamp(14px, 1.15vw, 17px);
+      --fs-card-title: clamp(15px, 1.35vw, 20px);
+      --fs-code: clamp(12px, 1vw, 15px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: #050507; }
+    body {
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--text-white); min-height: 100vh;
+      background-color: var(--bg-black);
+      border-top: 14px solid var(--creator-orange); border-left: 14px solid var(--creator-orange);
+      background-image:
+        radial-gradient(circle at 80% 20%, rgba(97,218,251,.07), transparent 45%),
+        radial-gradient(rgba(245,158,11,.14) 1px, transparent 1.5px),
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: auto, 60px 60px, 60px 60px, 60px 60px;
+      background-position: 0 0, 30px 30px, 0 0, 0 0;
+      background-attachment: fixed;
+    }
+    button { font-family: inherit; }
+    a { color: var(--react); }
+
+    /* ---------- TOP BAR ---------- */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 10px clamp(14px, 3vw, 40px); background: rgba(10,10,12,.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .mini-logo { width: 128px; height: auto; flex-shrink: 0; cursor: pointer; }
+    .tb-lesson { font-size: 13px; font-weight: 800; color: var(--text-dim); letter-spacing: .06em; text-transform: uppercase; }
+    .tb-lesson b { color: var(--creator-orange); }
+    .tb-progress { flex: 1; min-width: 120px; height: 8px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .tb-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #fbbf24, #f97316); transition: width .5s; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(245,158,11,.35); padding: 6px 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; color: #f3f4f6; white-space: nowrap;
+    }
+    .pill.score { border-color: var(--creator-orange); color: #fbbf24; font-family: var(--mono); }
+    .pill.btn { cursor: pointer; }
+    .pill.btn:hover { border-color: var(--creator-orange); }
+    .pill.net { border-color: rgba(16,185,129,.45); color: #6ee7b7; font-size: 12px; }
+    .pill.net i { font-style: normal; }
+    .pill.net.off { border-color: rgba(239,68,68,.6); color: #fca5a5; }
+
+    main { padding: clamp(16px, 3vh, 34px) clamp(14px, 3vw, 40px) 60px; max-width: 1500px; margin: 0 auto; }
+    .screen { animation: slideIn .35s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- TITLE / START ---------- */
+    .title-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(20px, 3vw, 40px); align-items: center; min-height: calc(100vh - 140px); }
+    .eyebrow { color: var(--creator-orange); font-size: clamp(11.5px, 1vw, 14px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 18px 0 14px; }
+    .hero-title { font-size: clamp(34px, 4.4vw, 64px); font-weight: 900; line-height: 1.06; letter-spacing: -.02em; margin-bottom: 16px; }
+    .orange-slash { color: var(--creator-orange); font-weight: 900; margin-right: 6px; display: inline-block; transform: skewX(-6deg); }
+    .highlight-gold { background: linear-gradient(90deg, #fbbf24 0%, #f97316 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .highlight-react { background: linear-gradient(90deg, #61dafb 0%, #06b6d4 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-subtitle { font-size: clamp(14px, 1.25vw, 19px); color: var(--text-muted); line-height: 1.5; max-width: 640px; margin-bottom: 20px; }
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+    .title-artwork img { width: 100%; max-width: 440px; display: block; margin: 0 auto; border-radius: 18px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.65)); }
+    .join { background: var(--bg-card); border: 1.5px solid rgba(245,158,11,.35); border-radius: 22px; padding: 20px 22px; max-width: 620px; display: flex; flex-direction: column; gap: 14px; }
+    .join label.lbl { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--creator-orange); }
+    .inp {
+      width: 100%; font: 600 17px Montserrat, sans-serif; color: #fff; background: #0d0f14;
+      border: 1.5px solid rgba(255,255,255,.16); border-radius: 12px; padding: 12px 14px; outline: none;
+    }
+    .inp:focus { border-color: var(--creator-orange); box-shadow: 0 0 0 3px rgba(245,158,11,.18); }
+    .groups { display: flex; flex-wrap: wrap; gap: 8px; }
+    .groups button { font-weight: 800; font-size: 14px; padding: 9px 16px; border-radius: 10px; cursor: pointer; color: #e5e7eb; background: #1b1d24; border: 1.5px solid rgba(255,255,255,.16); }
+    .groups button.on { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .form-msg { color: #fca5a5; font-size: 14px; font-weight: 600; min-height: 1em; }
+
+    /* ---------- BUTTONS ---------- */
+    .nav-btn {
+      background: #1b1d24; color: #fff; border: 1px solid rgba(255,255,255,.16);
+      padding: 11px 18px; border-radius: 11px; font-size: 14.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all .2s; white-space: nowrap; text-decoration: none;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .nav-btn.primary { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    .nav-btn.primary:hover:not(:disabled) { background: #fbbf24; }
+    .nav-btn.ghost { background: transparent; }
+    .nav-btn.big { font-size: 16px; padding: 14px 24px; }
+    .linkish { background: none; border: 0; color: var(--text-dim); font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ---------- HEADER ---------- */
+    .slide-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .slide-step-tag {
+      display: inline-flex; align-items: center; gap: 8px; background: rgba(245,158,11,.14);
+      border: 1px solid var(--creator-orange); color: var(--creator-orange);
+      font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px; border-radius: 8px;
+    }
+    .slide-step-tag.solo { background: rgba(16,185,129,.14); border-color: var(--accent-green); color: #34d399; }
+    .slide-step-tag.together { background: rgba(6,182,212,.12); border-color: var(--accent-cyan); color: #67e8f9; }
+    .slide-step-tag.game { background: rgba(167,139,250,.12); border-color: var(--accent-violet); color: #c4b5fd; }
+    .slide-step-tag.pts { background: rgba(251,191,36,.1); border-color: #fbbf24; color: #fde68a; font-family: var(--mono); letter-spacing: .04em; }
+    .slide-title { font-size: clamp(24px, 2.6vw, 40px); font-weight: 900; line-height: 1.15; }
+
+    /* ---------- LAYOUT ---------- */
+    .body { display: grid; gap: clamp(12px, 1.6vw, 22px); margin-bottom: 18px; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .stage { background: linear-gradient(145deg, #13151c 0%, #0d0f14 100%); border: 1.5px solid rgba(245,158,11,.28); border-radius: 24px; padding: 18px; }
+    .card { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 18px; transition: border-color .25s; min-width: 0; }
+    .card:hover { border-color: rgba(245,158,11,.6); }
+    .card-kicker { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--creator-orange); margin-bottom: 6px; }
+    .card-title { font-size: var(--fs-card-title); font-weight: 800; margin-bottom: 5px; line-height: 1.25; }
+    .card-desc, .txt { font-size: var(--fs-body); color: var(--text-muted); line-height: 1.55; }
+    .txt strong, .card-desc strong { color: #fff; }
+    code { font-family: var(--mono); font-size: .9em; background: rgba(97,218,251,.1); color: #a5f3fc; padding: 1px 6px; border-radius: 6px; }
+    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+    ul.clean li { padding-left: 22px; position: relative; font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; }
+    ul.clean li::before { content: '/'; position: absolute; left: 4px; color: var(--creator-orange); font-weight: 900; }
+    ul.clean li strong { color: #fff; }
+    .shot { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); cursor: zoom-in; }
+    .shot-cap { font-size: 12.5px; color: var(--text-dim); font-weight: 600; margin-top: 6px; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+    /* ---------- CODE ---------- */
+    .code-win { background: #0b0d12; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; overflow: hidden; min-width: 0; }
+    .code-bar { display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: #15171e; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .code-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .code-bar i:nth-child(1) { background: #ef4444; } .code-bar i:nth-child(2) { background: #f59e0b; } .code-bar i:nth-child(3) { background: #10b981; }
+    .code-bar span { margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy-btn { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); color: var(--text-muted); font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 7px; cursor: pointer; }
+    .copy-btn:hover { background: var(--creator-orange); color: #000; border-color: var(--creator-orange); }
+    pre.code { font-family: var(--mono); font-size: var(--fs-code); line-height: 1.6; color: #e5e7eb; padding: 12px 16px; overflow: auto; white-space: pre; }
+    pre.code.term { color: #d1fae5; }
+    .tok-k { color: #f472b6; } .tok-s { color: #a3e635; } .tok-c { color: #6b7280; font-style: italic; }
+    .tok-t { color: #61dafb; } .tok-n { color: #fbbf24; } .tok-f { color: #fdba74; }
+
+    /* ---------- STEPS / HINTS ---------- */
+    .steps { display: flex; flex-direction: column; gap: 9px; counter-reset: st; }
+    .step {
+      display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; cursor: pointer;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px 14px;
+      font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; transition: border-color .2s, opacity .2s;
+    }
+    .step::before {
+      counter-increment: st; content: counter(st); width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(16,185,129,.15); border: 1px solid rgba(16,185,129,.6); color: #34d399;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px;
+    }
+    .step strong { color: #fff; }
+    .step.done { opacity: .55; border-color: rgba(16,185,129,.5); }
+    .step.done::before { content: '✓'; background: var(--accent-green); color: #000; }
+    .hint {
+      border: 1px dashed rgba(245,158,11,.5); border-radius: 12px; padding: 10px 14px; cursor: pointer; position: relative;
+      font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; background: rgba(245,158,11,.05);
+    }
+    .hint .h-label { font-weight: 800; color: var(--creator-orange); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; margin-right: 8px; }
+    .hint .h-body { filter: blur(6px); user-select: none; transition: filter .3s; }
+    .hint.open .h-body { filter: none; user-select: text; }
+    .hint:not(.open)::after { content: 'натисни, щоб відкрити'; position: absolute; right: 14px; top: -9px; background: var(--bg-black); padding: 0 6px; font-size: 11px; color: var(--text-dim); font-weight: 700; }
+    .checkpoint { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.45); border-radius: 14px; padding: 11px 15px; font-size: var(--fs-body); line-height: 1.5; color: #d1fae5; font-weight: 600; }
+    .checkpoint b { color: #34d399; }
+    .speech-box { background: rgba(245,158,11,.1); border-left: 5px solid var(--creator-orange); border-radius: 14px; padding: 12px 16px; }
+    .speech-box .txt strong { color: var(--creator-orange); }
+
+    /* ---------- MAP ---------- */
+    .map-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .lv-card {
+      position: relative; overflow: hidden; text-align: left; color: #fff; cursor: pointer;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 18px 18px 16px;
+      display: flex; flex-direction: column; gap: 8px; transition: transform .2s, border-color .2s;
+    }
+    .lv-card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--accent-green); }
+    .lv-card.quiz::before { background: var(--accent-violet); }
+    .lv-card:hover:not(.locked) { transform: translateY(-2px); border-color: var(--creator-orange); }
+    .lv-card.locked { opacity: .45; cursor: not-allowed; }
+    .lv-card.here { border-color: var(--creator-orange); box-shadow: 0 0 0 2px rgba(245,158,11,.35); }
+    .lv-num { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #34d399; }
+    .lv-card.quiz .lv-num { color: #c4b5fd; }
+    .lv-title { font-size: var(--fs-card-title); font-weight: 800; line-height: 1.25; }
+    .lv-kind { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+    .lv-state { margin-top: auto; display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 9px; background: rgba(255,255,255,.06); color: var(--text-muted); }
+    .st-pending { background: rgba(251,191,36,.12); color: #fde68a; }
+    .st-ok { background: rgba(16,185,129,.16); color: #6ee7b7; }
+    .st-ret { background: rgba(239,68,68,.15); color: #fca5a5; }
+    .st-go { background: var(--creator-orange); color: #000; }
+    .lv-comment { font-size: 13px; color: #fecaca; line-height: 1.4; }
+
+    /* ---------- TASK ---------- */
+    .task { margin-top: 26px; border: 1.5px solid rgba(245,158,11,.45); border-radius: 24px; padding: clamp(16px, 2vw, 24px); background: linear-gradient(145deg, rgba(245,158,11,.07), rgba(13,15,20,.6)); }
+    .task.quiz { border-color: rgba(167,139,250,.5); background: linear-gradient(145deg, rgba(167,139,250,.07), rgba(13,15,20,.6)); }
+    .task h3 { font-size: clamp(19px, 1.8vw, 26px); font-weight: 900; margin-bottom: 6px; }
+    .task .sub { color: var(--text-muted); font-size: var(--fs-body); line-height: 1.5; margin-bottom: 14px; }
+    .shoot { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+    .shoot li { list-style: none; padding-left: 26px; position: relative; font-size: var(--fs-body); color: var(--text-muted); line-height: 1.5; }
+    .shoot li::before { content: '📸'; position: absolute; left: 0; }
+    .shoot li strong { color: #fff; }
+    .drop {
+      border: 2px dashed rgba(245,158,11,.55); border-radius: 18px; padding: 22px; text-align: center; cursor: pointer;
+      background: rgba(245,158,11,.04); transition: background .2s, border-color .2s;
+    }
+    .drop.over { background: rgba(245,158,11,.14); border-color: #fbbf24; }
+    .drop .big { font-size: 34px; }
+    .drop .t1 { font-weight: 800; font-size: 16px; margin: 6px 0 4px; }
+    .drop .t2 { color: var(--text-dim); font-size: 13.5px; line-height: 1.5; }
+    .kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.25); border-bottom-width: 3px; background: #1f2128; color: #fff; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+    .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .thumb { position: relative; width: 150px; height: 104px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); background: #000; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .thumb button { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 8px; border: 0; background: rgba(0,0,0,.75); color: #fff; cursor: pointer; font-weight: 900; }
+    .thumb .tm { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.7); font-size: 11px; padding: 3px 7px; color: #d1d5db; font-weight: 600; }
+    textarea.inp { font-size: 15px; resize: vertical; min-height: 64px; margin-top: 14px; }
+    .task-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .status-box { border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; font-size: var(--fs-body); line-height: 1.5; font-weight: 600; }
+    .status-box.pending { background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.5); color: #fde68a; }
+    .status-box.ok { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.5); color: #d1fae5; }
+    .status-box.ret { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.55); color: #fecaca; }
+    .status-box b { color: #fff; }
+
+    /* quiz */
+    .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .quiz-q { background: var(--bg-card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; position: relative; }
+    .qq-n { position: absolute; right: 14px; top: 10px; font-family: var(--mono); font-weight: 900; color: rgba(167,139,250,.5); font-size: 20px; }
+    .qq-t { font-size: var(--fs-card-title); font-weight: 800; line-height: 1.35; padding-right: 26px; }
+    .qq-opts { display: flex; flex-direction: column; gap: 7px; }
+    .qq-opts button { text-align: left; font-size: var(--fs-body); font-weight: 600; color: var(--text-muted); background: #1b1d24; border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 9px 12px; cursor: pointer; transition: all .2s; line-height: 1.4; }
+    .qq-opts button:hover { border-color: var(--accent-violet); color: #fff; }
+    .qq-opts button.ok { background: rgba(16,185,129,.2); border-color: var(--accent-green); color: #d1fae5; }
+    .qq-opts button.bad { background: rgba(239,68,68,.16); border-color: var(--accent-red); color: #fecaca; text-decoration: line-through; }
+    .qq-ex { display: none; font-size: 14px; color: #c4b5fd; line-height: 1.45; }
+    .quiz-q.done .qq-ex { display: block; }
+    .quiz-q.done { border-color: rgba(167,139,250,.5); }
+    .quiz-score { font-family: var(--mono); font-size: 14px; color: #c4b5fd; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.5); padding: 3px 12px; border-radius: 10px; margin-left: 10px; vertical-align: middle; }
+
+    .bottom-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+
+    /* final */
+    .big-score { font-size: clamp(56px, 7vw, 96px); font-weight: 900; line-height: 1; font-family: var(--mono); }
+    .res-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: var(--fs-body); color: var(--text-muted); }
+    .res-row b { color: #fff; font-family: var(--mono); }
+
+    /* overlays */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.88); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: #1b1d24; border: 1px solid var(--creator-orange); color: #fff; padding: 11px 20px; border-radius: 12px; font-size: 14.5px; font-weight: 700; opacity: 0; transition: all .25s; z-index: 90; pointer-events: none; max-width: 92vw; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%); }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      body { border-top-width: 8px; border-left-width: 8px; }
+      .title-grid, .cols-2, .cols-3, .map-grid { grid-template-columns: 1fr; }
+      .title-grid { min-height: 0; }
+      .title-artwork { order: -1; }
+      .title-artwork img { max-width: 300px; }
+      .tb-lesson, .tb-progress { display: none; }
+      .topbar { position: static; gap: 8px; padding: 8px 12px; }
+      .topbar .mini-logo { width: 96px; }
+      .pill { font-size: 12px; padding: 5px 10px; }
+      .pill.net { padding: 5px 8px; }
+      .pill.net span { display: none; }
+    }
+    /* ---------- Electron 7: завантаження, таблиці, код у підказках ---------- */
+    .dl { display: flex; align-items: center; gap: 16px; text-decoration: none; color: #fff; background: linear-gradient(135deg, rgba(245,158,11,.18), rgba(245,158,11,.04)); border: 1.5px solid var(--creator-orange); border-radius: 18px; padding: 16px 20px; transition: transform .2s, background .2s; }
+    .dl:hover { transform: translateY(-2px); background: linear-gradient(135deg, rgba(245,158,11,.28), rgba(245,158,11,.08)); }
+    .dl .ic { width: 52px; height: 52px; flex: none; border-radius: 14px; background: var(--creator-orange); color: #000; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; }
+    .dl .t { display: block; font-weight: 800; font-size: var(--fs-card-title); }
+    .dl .d { display: block; color: var(--text-dim); font-size: 13.5px; margin-top: 3px; line-height: 1.45; }
+    .tbl { overflow-x: auto; }
+    .tbl table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .tbl td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.06); color: var(--text-muted); vertical-align: top; line-height: 1.45; }
+    .tbl tr:last-child td { border-bottom: 0; }
+    .hint .h-body.block { display: block; margin-top: 8px; }
+    .hint .h-body.block .code-win { margin-top: 8px; }
+    .sub-title { font-size: 15px; font-weight: 800; color: #fff; letter-spacing: .02em; margin-top: 4px; }
+    .card .code-win { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar" style="display:none">
+    <div class="logo-slot" data-go="map" title="Карта уроку"></div>
+    <div class="tb-lesson">Electron · <b>Урок 7</b></div>
+    <div class="tb-progress" title="Пройдені рівні"><i id="tb-bar"></i></div>
+    <span class="pill score" id="tb-score" title="Бали за урок">⭐ 0 / 100</span>
+    <span class="pill btn" id="tb-who" title="Змінити ім’я або групу">👤 —</span>
+    <span class="pill net" id="tb-net"><i>🟢</i><span>Адмін бачить прогрес</span></span>
+  </header>
+
+  <main id="app"></main>
+
+  <div class="lightbox" id="lightbox"><img alt="Фото в повному розмірі"></div>
+  <div class="toast" id="toast"></div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+
+  <!-- ===================== ВМІСТ РІВНІВ ===================== -->
+
+  <template id="lvl-l1">
+    <div class="body cols-3"><div class="card "><div class="card-kicker">Що робимо сьогодні</div><div class="txt"><strong>Модуль налаштувань</strong> — окреме вікно «Налаштування», файл <code>settings.json</code> і зміни, які одразу видно в усіх вікнах програми. Це не новий проект: це набір файлів, який ви перенесете в будь-який свій Electron-застосунок.</div></div><div class="card "><div class="card-kicker">Чому окремим модулем</div><div class="txt">Налаштування потрібні майже кожній програмі: тема, розмір шрифту, мова, інтервал оновлення. Пишемо один раз — далі копіюємо папки в Нотатник, Пульс ПК, Кишеню чи Фокус. Під проект змінюється <strong>лише один файл</strong> — <code>schema.js</code>.</div></div><div class="card "><div class="card-kicker">Підготуйте</div><ul class="clean"><li><strong>Node.js 20+</strong> (перевірка: <code>node -v</code>)</li><li><strong>VS Code</strong></li><li>Каркас <code>settings-starter.zip</code> — кнопка нижче</li><li>Один із своїх Electron-проектів — знадобиться на рівні 8</li></ul></div></div>
+    <div class="body " style="grid-template-columns:1fr 1fr"><div class="stack"><a class="dl" href="/files/settings-starter.zip" download><span class="ic">⬇</span><span><span class="t">Завантажити каркас settings-starter.zip</span><span class="d">Демо-застосунок на шаблоні electron-vite (React) + заготовки модуля з місцями ✏️</span></span></a><div class="steps"><div class="step"><div>Розпакуйте архів у зручну папку, наприклад <code>Documents/electron</code>. Працювати всередині zip не можна.</div></div><div class="step"><div>У VS Code: <strong>File → Open Folder</strong> → папка <code>settings-starter</code> (та, де лежить <code>package.json</code>).</div></div><div class="step"><div>Відкрийте термінал (<code>Ctrl + `</code>) і виконайте команди праворуч. <code>npm install</code> триває 1–3 хвилини.</div></div><div class="step"><div>Відкриється вікно «Привіт, друже!». Натисніть <strong>⚙️ Налаштування</strong> — поки нічого не станеться, а в терміналі зʼявиться <code>✏️ Рівень 4…</code>. Так і має бути.</div></div><div class="step"><div>Пройдіться по файлах зі схеми праворуч: ✅ — готово, ✏️ — пишемо на уроці.</div></div></div><img class="shot" src="/img/main-light.jpg" alt="Демо-застосунок: Привіт, друже! і кнопка Налаштування"></div><div class="stack"><div class="code-win" data-file="Термінал" data-term="1"><pre class="code term">npm install
+npm run dev</pre></div><div class="code-win" data-file="Що в каркасі"><pre class="code">settings-starter/
+├─ src/main/
+│  ├─ index.js            ← ваш застосунок: вікно, меню, applySettings
+│  └─ settings/           ← МОДУЛЬ (частина main)
+│     ├─ schema.js        ✅ опис налаштувань
+│     ├─ store.js         ✏️ рівень 3 — файл settings.json
+│     ├─ window.js        ✏️ рівень 4 — вікно налаштувань
+│     └─ index.js         ✏️ рівні 5, 7 — канали IPC
+├─ src/preload/
+│  ├─ index.js            ✅ window.settings уже підключено
+│  └─ settings.js         ✅ МОДУЛЬ: API для вікон
+└─ src/renderer/src/
+   ├─ main.jsx            ✏️ рівень 4 — App чи SettingsPage
+   ├─ App.jsx             ✏️ рівень 7 — демо-сторінка
+   └─ settings/           ← МОДУЛЬ (частина React)
+      ├─ SettingsPage.jsx ✏️ рівень 5
+      ├─ Field.jsx        ✏️ рівень 5
+      ├─ useSettings.js   ✏️ рівні 5, 7
+      └─ settings.css     ✅ стилі</pre></div><div class="speech-box"><div class="txt"><strong>Важливо на весь урок.</strong> Змінили файл у <code>src/main</code> або <code>src/preload</code> — зупиніть програму (<code>Ctrl+C</code> у терміналі) і знову <code>npm run dev</code>. Зміни в <code>src/renderer</code> (React) підхоплюються самі.</div></div><div class="hint"><span class="h-label">💡 npm install з помилкою</span><span class="h-body">Перевірте <code>node -v</code> (потрібно 20 або новіше) та інтернет. Помилка <code>ENOENT package.json</code> — термінал не в тій папці: <code>cd settings-starter</code>.</span></div><div class="hint"><span class="h-label">💡 Червоні підкреслення у файлах ✏️</span><span class="h-body">Це ESLint: «змінна оголошена, але не використана». Вони зникнуть, коли допишете код. Програма при цьому запускається.</span></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін вікна <strong>«Привіт, друже!»</strong> поруч із VS Code, де видно папки <code>src/main/settings</code> і <code>src/renderer/src/settings</code>.</li></ul>
+  </template>
+
+  <template id="lvl-l2">
+    <div class="body cols-2"><div class="stack"><div class="card "><div class="card-kicker">Модуль = 3 частини</div><ul class="clean"><li><strong>main</strong> — <code>src/main/settings/</code>: схема полів, сховище (файл), вікно і канали IPC</li><li><strong>preload</strong> — <code>src/preload/settings.js</code>: обʼєкт <code>window.settings</code>, через який вікна просять main</li><li><strong>renderer</strong> — <code>src/renderer/src/settings/</code>: сторінка налаштувань, компонент поля і хук <code>useSettings</code></li></ul></div><div class="card "><div class="card-kicker">Схема — головна ідея</div><div class="txt">Ми <strong>не пишемо</strong> форму вручну. У <code>schema.js</code> — масив обʼєктів, по одному на поле. Сторінка налаштувань отримує цей масив і сама будує поля. Додали обʼєкт у схему — у вікні зʼявилося нове поле, у файлі — нове значення.</div><div class="code-win" data-file="Один обʼєкт схеми"><pre class="code">{
+  key: 'fontSize',        // назва в settings.json і в коді
+  label: 'Розмір шрифту', // підпис у вікні
+  type: 'range',          // toggle | select | range | text
+  min: 12, max: 28, unit: 'px',
+  default: 16             // поки користувач нічого не змінив
+}</pre></div></div><div class="card "><div class="card-kicker">Де лежить settings.json</div><div class="txt">У папці <code>userData</code> — її дає <code>app.getPath('userData')</code>. Назва папки — з <code>"name"</code> у <code>package.json</code>:</div><ul class="clean"><li>Windows: <code>%APPDATA%\settings-demo\</code></li><li>macOS: <code>~/Library/Application Support/settings-demo/</code></li><li>Linux: <code>~/.config/settings-demo/</code></li></ul><div class="txt">У папку проекту писати не можна: після встановлення програми вона лише для читання.</div></div></div><div class="stack"><div class="card "><div class="card-kicker">Канали IPC модуля</div><div class="tbl"><table><thead><tr><th>Канал</th><th>Хто → кому</th><th>Що повертає</th></tr></thead><tbody><tr><td><code>settings:schema</code></td><td>вікно → main, invoke</td><td>масив полів зі схеми</td></tr><tr><td><code>settings:get-all</code></td><td>вікно → main, invoke</td><td><code>{ theme, fontSize, … }</code></td></tr><tr><td><code>settings:set</code></td><td>вікно → main, invoke</td><td>усі значення після зміни</td></tr><tr><td><code>settings:reset</code></td><td>вікно → main, invoke</td><td>значення за замовчуванням</td></tr><tr><td><code>settings:open</code></td><td>вікно → main, send</td><td>нічого — main відкриває вікно</td></tr><tr><td><code>settings:changed</code></td><td>main → усі вікна</td><td>нові значення</td></tr></tbody></table></div></div><div class="card "><div class="card-kicker">Шлях однієї зміни</div><div class="code-win" data-file="Від повзунка до файлу і назад"><pre class="code">Користувач рухає повзунок у вікні налаштувань
+  → setSetting('fontSize', 20)             (React, useSettings)
+  → window.settings.set('fontSize', 20)    (preload)
+  → ipcMain.handle('settings:set')         (main)
+  → store.set → запис у settings.json
+  → 'settings:changed' в УСІ вікна
+  → кожен useSettings оновлює стан → React перемальовує</pre></div></div><div class="card "><div class="card-kicker">Одна сторінка React — два вікна</div><div class="txt">Вікно налаштувань завантажує той самий <code>index.html</code>, але з <code>#settings</code> в кінці адреси. У <code>main.jsx</code> перевіряємо <code>window.location.hash</code> і показуємо <code>SettingsPage</code> замість <code>App</code>. Тому конфіг electron-vite змінювати не треба — це працює в будь-якому проекті на шаблоні.</div></div></div></div>
+    <div class="body cols-2"><div class="code-win" data-file="src/preload/settings.js — готовий"><pre class="code">// API налаштувань для вікон: window.settings
+import { ipcRenderer } from 'electron'
+
+export const settingsApi = {
+  schema: () =&gt; ipcRenderer.invoke('settings:schema'),
+  getAll: () =&gt; ipcRenderer.invoke('settings:get-all'),
+  set: (key, value) =&gt; ipcRenderer.invoke('settings:set', key, value),
+  reset: () =&gt; ipcRenderer.invoke('settings:reset'),
+  open: () =&gt; ipcRenderer.send('settings:open'),
+  // підписка на зміни; повертає функцію, яка відписує
+  onChange: (callback) =&gt; {
+    const listener = (_event, all) =&gt; callback(all)
+    ipcRenderer.on('settings:changed', listener)
+    return () =&gt; ipcRenderer.removeListener('settings:changed', listener)
+  }
+}</pre></div><div class="stack"><div class="card "><div class="card-kicker">Як читати preload</div><ul class="clean"><li><code>invoke</code> — запит з відповіддю (Promise): «дай схему», «збережи»</li><li><code>send</code> — команда без відповіді: «відкрий вікно»</li><li><code>on</code> — слухати, що надсилає main: «налаштування змінились»</li><li><code>onChange</code> повертає функцію-відписку: React викличе її, коли компонент зникне, і обробник не залишиться «висіти»</li></ul></div><div class="speech-box"><div class="txt">Вікна (renderer) не мають доступу до файлів і до <code>BrowserWindow</code>. Усе, що стосується файлу і вікон, робить <strong>main</strong>, а вікна просять його через <code>window.settings</code>.</div></div></div></div>
+  </template>
+
+  <template id="lvl-l3">
+    <div class="body cols-3"><div class="card "><div class="card-kicker">Що робить store.js</div><div class="txt">Тримає налаштування в памʼяті (змінна <code>data</code>) і дублює їх у файл. Файл читаємо <strong>один раз</strong> при запуску, записуємо — при <strong>кожній</strong> зміні. Працює лише в main: у вікнах немає доступу до <code>fs</code>.</div></div><div class="card "><div class="card-kicker">DEFAULTS + файл</div><div class="txt"><code>{ ...DEFAULTS, ...saved }</code> — спершу всі значення за замовчуванням, потім поверх них збережені. Якщо пізніше ви додасте поле в схему, а в старому файлі його немає, — воно візьметься з <code>DEFAULTS</code>, і програма не зламається.</div></div><div class="card "><div class="card-kicker">Готова функція clean</div><div class="txt">Приводить значення до типу поля: вмикач → <code>true/false</code>, повзунок → число в межах <code>min…max</code>, список → лише один з варіантів, текст → рядок до 100 символів. Тож у файл ніколи не потрапить «сміття».</div></div></div>
+    <div class="body " style="grid-template-columns:1fr 1.1fr"><div class="stack"><div class="steps"><div class="step"><div>Відкрийте <code>src/main/settings/store.js</code>. Угорі вже є <code>FILE</code>, <code>DEFAULTS</code> і <code>clean</code>.</div></div><div class="step"><div>Напишіть <code>load()</code> і <code>save()</code> — код праворуч.</div></div><div class="step"><div>Напишіть <code>getAll</code>, <code>set</code>, <code>reset</code>. Спробуйте самі, готовий код — у підказці.</div></div><div class="step"><div>Перевірте: у <code>src/main/index.js</code> тимчасово додайте рядки з вікна «Перевірка» і перезапустіть <code>npm run dev</code>.</div></div><div class="step"><div>У терміналі — шлях до файлу і обʼєкт з <code>userName: 'Олена'</code>. Відкрийте файл: <code>Ctrl</code> + клік по шляху в терміналі.</div></div><div class="step"><div>Приберіть рядок з <code>store.set('userName'…)</code>, залиште <code>console.log(store.getAll())</code> і перезапустіть: імʼя на місці — значить, читання з файлу працює. Потім приберіть усі тестові рядки.</div></div></div><div class="code-win" data-file="Перевірка — src/main/index.js"><pre class="code">import * as store from './settings/store' // ← угорі файлу, тимчасово
+
+// у app.whenReady(), перед createWindow():
+console.log('Файл:', store.FILE)
+console.log(store.set('userName', 'Олена'))
+console.log(store.set('fontSize', 999)) // 28 — clean обмежив</pre></div><div class="checkpoint"><b>✅ Перевірка:</b> у терміналі видно шлях до <code>settings.json</code> і обʼєкт з 4 полями; файл існує і в ньому <code>"userName": "Олена"</code>, <code>"fontSize": 28</code>.</div><div class="hint"><span class="h-label">💡 Де шукати console.log з main?</span><span class="h-body">У <strong>терміналі VS Code</strong>, де запущено <code>npm run dev</code>. DevTools вікна (F12) показує лише логи React.</span></div><div class="hint"><span class="h-label">💡 Імʼя не зберігається після перезапуску</span><span class="h-body"><code>save()</code> не викликається в <code>set</code> або <code>load()</code> завжди повертає <code>DEFAULTS</code> (немає <code>...saved</code>).</span></div></div><div class="stack"><div class="code-win" data-file="src/main/settings/store.js — load і save"><pre class="code">let data = load()
+
+function load() {
+  try {
+    const saved = JSON.parse(readFileSync(FILE, 'utf8'))
+    return { ...DEFAULTS, ...saved }
+  } catch {
+    return { ...DEFAULTS } // файлу ще немає або він зіпсований
+  }
+}
+
+function save() {
+  mkdirSync(app.getPath('userData'), { recursive: true })
+  writeFileSync(FILE, JSON.stringify(data, null, 2))
+}</pre></div><div class="card "><div class="card-kicker">Рядок за рядком</div><ul class="clean"><li><code>readFileSync(FILE, 'utf8')</code> — текст файлу; <code>JSON.parse</code> — перетворює текст на обʼєкт</li><li><code>catch</code> без змінної — нам не важливо, яка помилка: при першому запуску файлу просто ще немає</li><li><code>mkdirSync(..., { recursive: true })</code> — створює папку, якщо її немає, і не свариться, якщо вже є</li><li><code>JSON.stringify(data, null, 2)</code> — гарний JSON з відступами, зручно читати</li><li><code>getAll</code> повертає <strong>копію</strong> <code>{ ...data }</code>, щоб ніхто не змінив <code>data</code> в обхід <code>set</code></li></ul></div><div class="hint"><span class="h-label">💡 Готовий код getAll / set / reset</span><div class="h-body block">Замініть заготовки цих трьох функцій:<div class="code-win" data-file="store.js — getAll, set, reset"><pre class="code">export function getAll() {
+  return { ...data }
+}
+
+export function set(key, value) {
+  const field = SCHEMA.find((f) =&gt; f.key === key)
+  if (!field) throw new Error('Невідоме налаштування: ' + key)
+  data = { ...data, [key]: clean(field, value) }
+  save()
+  return getAll()
+}
+
+export function reset() {
+  data = { ...DEFAULTS }
+  save()
+  return getAll()
+}</pre></div></div></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін <strong>термінала</strong> з шляхом до файлу і обʼєктом налаштувань.</li><li>Скрін відкритого <strong>settings.json</strong> з вашим імʼям.</li></ul>
+  </template>
+
+  <template id="lvl-l4">
+    <div class="body cols-3"><div class="card "><div class="card-kicker">Одне вікно на всю програму</div><div class="txt">Змінна <code>settingsWindow</code> оголошена <strong>поза</strong> функцією і памʼятає відкрите вікно. Повторне натискання <code>Ctrl + ,</code> не створює друге вікно, а показує наявне — <code>focus()</code>. Коли вікно закрили — <code>closed</code> → <code>null</code>, і наступного разу створиться нове.</div></div><div class="card "><div class="card-kicker">parent — вікно-батько</div><div class="txt">Вікно налаштувань з <code>parent</code> завжди лежить <strong>над</strong> головним, не губиться за ним і закривається разом з ним. Якщо батька немає (наприклад, програма живе в треї), передайте <code>undefined</code> — вікно буде звичайним.</div></div><div class="card "><div class="card-kicker">Ті самі сторінка і preload</div><div class="txt">Вікну потрібен той самий <code>preload</code>, інакше в ньому не буде <code>window.settings</code>. Сторінка — та сама, з <code>#settings</code>: у режимі розробки — <code>loadURL</code> з адресою Vite, у зібраній програмі — <code>loadFile</code> з опцією <code>hash</code>.</div></div></div>
+    <div class="body " style="grid-template-columns:1.05fr 1fr"><div class="stack"><div class="code-win" data-file="src/main/settings/window.js"><pre class="code">// ВІКНО НАЛАШТУВАНЬ: завжди одне, відкривається поверх вікна, з якого його викликали.
+import { BrowserWindow } from 'electron'
+import { join } from 'path'
+import { is } from '@electron-toolkit/utils'
+
+let settingsWindow = null
+
+export function openSettingsWindow(parent) {
+  // вже відкрите — не створюємо друге, а показуємо це
+  if (settingsWindow) {
+    settingsWindow.focus()
+    return settingsWindow
+  }
+
+  settingsWindow = new BrowserWindow({
+    width: 460,
+    height: 480,
+    title: 'Налаштування',
+    parent: parent || undefined,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    autoHideMenuBar: true,
+    show: false,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      sandbox: false
+    }
+  })
+
+  // та сама сторінка React, що й головне вікно, але з #settings в адресі
+  if (is.dev &amp;&amp; process.env['ELECTRON_RENDERER_URL']) {
+    settingsWindow.loadURL(process.env['ELECTRON_RENDERER_URL'] + '#settings')
+  } else {
+    settingsWindow.loadFile(join(__dirname, '../renderer/index.html'), { hash: 'settings' })
+  }
+
+  settingsWindow.once('ready-to-show', () =&gt; settingsWindow.show())
+  settingsWindow.on('closed', () =&gt; {
+    settingsWindow = null
+  })
+  return settingsWindow
+}</pre></div></div><div class="stack"><div class="steps"><div class="step"><div>Відкрийте <code>src/main/settings/window.js</code> і замініть заготовку функції кодом ліворуч (імпорти вже є).</div></div><div class="step"><div>Відкрийте <code>src/renderer/src/main.jsx</code> і додайте перевірку <code>#settings</code> — код нижче.</div></div><div class="step"><div>Перезапустіть <code>npm run dev</code> (змінили main).</div></div><div class="step"><div>Натисніть <strong>⚙️ Налаштування</strong> або <code>Ctrl + ,</code> — зʼявиться вікно «Налаштування» з кнопками.</div></div><div class="step"><div>Натисніть ще раз — друге вікно <strong>не</strong> зʼявляється. Закрийте головне вікно — закриється й налаштувань.</div></div></div><div class="code-win" data-file="src/renderer/src/main.jsx"><pre class="code">import SettingsPage from './settings/SettingsPage' // ← до інших import
+
+// вікно налаштувань відкривається з #settings в адресі
+const isSettings = window.location.hash === '#settings'
+
+createRoot(document.getElementById('root')).render(
+  &lt;StrictMode&gt;{isSettings ? &lt;SettingsPage /&gt; : &lt;App /&gt;}&lt;/StrictMode&gt;
+)</pre></div><img class="shot" src="/img/settings-empty.jpg" alt="Порожнє вікно Налаштування з кнопками Скинути і Готово"><div class="checkpoint"><b>✅ Перевірка:</b> окреме вікно «⚙️ Налаштування» з кнопками «Скинути» і «Готово». Список полів поки порожній — його заповнимо на рівні 5.</div><div class="hint"><span class="h-label">💡 У новому вікні знову «Привіт, друже!»</span><span class="h-body">Не змінили <code>main.jsx</code> або помилка в <code>'#settings'</code> (потрібна решітка).</span></div><div class="hint"><span class="h-label">💡 Object has been destroyed</span><span class="h-body">Немає обробника <code>closed</code> → <code>settingsWindow = null</code>: змінна памʼятає вже знищене вікно.</span></div><div class="hint"><span class="h-label">💡 Кнопка «Готово» не закриває вікно</span><span class="h-body"><code>window.close()</code> закриває поточне вікно — перевірте, що <code>onClick</code> саме на «Готово».</span></div></div></div>
+    <ul class="shoot" data-shoot><li>Скрін, де <strong>вікно налаштувань лежить поверх головного</strong>.</li></ul>
+  </template>
+
+  <template id="lvl-l5">
+    <div class="body cols-3"><div class="card "><div class="card-kicker">Форма будується сама</div><div class="txt"><code>SettingsPage</code> просить у main схему і значення, а потім <code>schema.map(...)</code> малює по компоненту <code>Field</code> на кожен обʼєкт схеми. Жодного «ручного» поля в JSX.</div></div><div class="card "><div class="card-kicker">Field вибирає вигляд за type</div><ul class="clean"><li><code>toggle</code> → вмикач (чекбокс)</li><li><code>select</code> → список <code>options</code></li><li><code>range</code> → повзунок <code>min…max</code></li><li><code>text</code> → рядок</li></ul><div class="txt">Вмикач і список уже написані — це зразки. Повзунок і текст пишете ви.</div></div><div class="card "><div class="card-kicker">Хук useSettings</div><div class="txt">Будь-який компонент пише <code>const [settings, setSetting] = useSettings()</code> — як <code>useState</code>, тільки значення спільні для всіх вікон і зберігаються у файл. Сьогодні пишемо першу половину: прочитати й слухати зміни.</div></div></div>
+    <div class="body cols-2"><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Крок 1. Канали в main</div><div class="txt">Файл <code>src/main/settings/index.js</code>, функція <code>setupSettings</code>:</div><div class="code-win" data-file="src/main/settings/index.js"><pre class="code">// у setupSettings, перед ipcMain.on('settings:open'...)
+ipcMain.handle('settings:schema', () =&gt; SCHEMA)
+ipcMain.handle('settings:get-all', () =&gt; store.getAll())</pre></div><div class="sub-title"><span class="orange-slash">/</span>Крок 2. Хук — прочитати і слухати</div><div class="txt">Файл <code>src/renderer/src/settings/useSettings.js</code>, замініть порожній <code>useEffect</code>:</div><div class="code-win" data-file="useSettings.js"><pre class="code">useEffect(() =&gt; {
+  // 1. прочитати один раз
+  window.settings.getAll().then(setSettings)
+  // 2. слухати зміни; при закритті — відписатися
+  return window.settings.onChange(setSettings)
+}, [])</pre></div><div class="card "><div class="card-kicker">Чому return у useEffect</div><div class="txt"><code>onChange</code> повертає функцію-відписку. React викликає її, коли компонент зникає. Без неї в режимі розробки (StrictMode монтує компонент двічі) обробників ставало б усе більше.</div></div></div><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Крок 3. Сторінка — схема і поля</div><div class="txt">Файл <code>SettingsPage.jsx</code>: у <code>useEffect</code> отримайте схему, а в <code>st-list</code> намалюйте поля:</div><div class="code-win" data-file="SettingsPage.jsx"><pre class="code">useEffect(() =&gt; {
+  document.title = 'Налаштування'
+  window.settings.schema().then(setSchema)
+}, [])
+
+// у JSX, всередині &lt;div className="st-list"&gt;:
+{settings &amp;&amp;
+  schema.map((field) =&gt; (
+    &lt;Field
+      key={field.key}
+      field={field}
+      value={settings[field.key]}
+      onChange={(value) =&gt; setSetting(field.key, value)}
+    /&gt;
+  ))}</pre></div><div class="sub-title"><span class="orange-slash">/</span>Крок 4. Повзунок і текст</div><div class="txt">Файл <code>Field.jsx</code>: замість двох коментарів ✏️ і <code>return null</code> — два варіанти. Подивіться на вмикач і список вище у файлі та спробуйте самі.</div><div class="hint"><span class="h-label">💡 Готовий код range і text</span><div class="h-body block"><div class="code-win" data-file="Field.jsx — range і text"><pre class="code">if (field.type === 'range') {
+  return (
+    &lt;label className="st-row"&gt;
+      &lt;span&gt;
+        {field.label}: &lt;b&gt;{value}{field.unit}&lt;/b&gt;
+      &lt;/span&gt;
+      &lt;input
+        type="range"
+        min={field.min}
+        max={field.max}
+        value={value}
+        onChange={(e) =&gt; onChange(Number(e.target.value))}
+      /&gt;
+    &lt;/label&gt;
+  )
+}
+
+return (
+  &lt;label className="st-row st-col"&gt;
+    &lt;span&gt;{field.label}&lt;/span&gt;
+    &lt;input
+      type="text"
+      value={value}
+      placeholder={field.placeholder}
+      onChange={(e) =&gt; onChange(e.target.value)}
+    /&gt;
+  &lt;/label&gt;
+)</pre></div></div></div></div></div>
+    <div class="body " style="grid-template-columns:1.35fr .65fr"><div class="stack"><div class="steps"><div class="step"><div>Перезапустіть <code>npm run dev</code> (змінили <code>src/main</code>).</div></div><div class="step"><div>Відкрийте налаштування: 4 поля, у полі імені — <strong>Олена</strong> з рівня 3, повзунок — на значенні з файлу.</div></div><div class="step"><div>Спробуйте змінити — поки <strong>не змінюється</strong>. Це нормально: <code>setSetting</code> напишемо на рівні 7.</div></div><div class="step"><div>Додайте в кінець масиву в <code>schema.js</code> рядок нижче і перезапустіть — у вікні зʼявиться пʼяте поле, хоча JSX ви не чіпали. Потім можна прибрати.</div></div></div><div class="code-win" data-file="schema.js — спробуйте додати"><pre class="code">{ key: 'showClock', label: 'Показувати годинник', type: 'toggle', default: true },</pre></div><div class="checkpoint"><b>✅ Перевірка:</b> у вікні налаштувань 4 поля зі значеннями з <code>settings.json</code>.</div><div class="hint"><span class="h-label">💡 Поля не зʼявились, у DevTools: No handler registered for settings:schema</span><span class="h-body">Не додали <code>ipcMain.handle</code> у <code>index.js</code> або не перезапустили <code>npm run dev</code>.</span></div><div class="hint"><span class="h-label">💡 Повзунок показує 16, а у файлі 28</span><span class="h-body">Хук не читає значення: перевірте <code>getAll().then(setSettings)</code>.</span></div><div class="hint"><span class="h-label">💡 Як відкрити DevTools у вікні налаштувань</span><span class="h-body">Клікніть по вікну і натисніть <code>F12</code>.</span></div></div><img class="shot" src="/img/settings-light.jpg" alt="Вікно налаштувань з чотирма полями"></div>
+    <ul class="shoot" data-shoot><li>Скрін вікна налаштувань з <strong>4 (або 5) полями</strong> і вашим імʼям у текстовому полі.</li></ul>
+  </template>
+
+  <template id="lvl-l6">
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    b
+    o
+    d
+    y
+     
+    c
+    o
+    l
+    s
+    -
+    2
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    s
+    t
+    a
+    c
+    k
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    П
+    р
+    о
+    б
+    л
+    е
+    м
+    а
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    t
+    x
+    t
+    "
+    >
+    К
+    о
+    ж
+    н
+    е
+     
+    в
+    і
+    к
+    н
+    о
+     
+    —
+     
+    о
+    к
+    р
+    е
+    м
+    а
+     
+    с
+    т
+    о
+    р
+    і
+    н
+    к
+    а
+     
+    з
+     
+    о
+    к
+    р
+    е
+    м
+    и
+    м
+     
+    с
+    т
+    а
+    н
+    о
+    м
+     
+    R
+    e
+    a
+    c
+    t
+    .
+     
+    З
+    м
+    і
+    н
+    и
+    л
+    и
+     
+    і
+    м
+    ʼ
+    я
+     
+    у
+     
+    в
+    і
+    к
+    н
+    і
+     
+    н
+    а
+    л
+    а
+    ш
+    т
+    у
+    в
+    а
+    н
+    ь
+     
+    —
+     
+    г
+    о
+    л
+    о
+    в
+    н
+    е
+     
+    в
+    і
+    к
+    н
+    о
+     
+    п
+    р
+    о
+     
+    ц
+    е
+     
+    <
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    н
+    е
+     
+    з
+    н
+    а
+    є
+    <
+    /
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    :
+     
+    у
+     
+    н
+    ь
+    о
+    г
+    о
+     
+    с
+    в
+    о
+    я
+     
+    к
+    о
+    п
+    і
+    я
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    s
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    .
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    Р
+    і
+    ш
+    е
+    н
+    н
+    я
+     
+    —
+     
+    р
+    о
+    з
+    с
+    и
+    л
+    к
+    а
+     
+    з
+     
+    m
+    a
+    i
+    n
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    t
+    x
+    t
+    "
+    >
+    З
+    н
+    а
+    ч
+    е
+    н
+    н
+    я
+     
+    з
+    б
+    е
+    р
+    і
+    г
+    а
+    є
+     
+    л
+    и
+    ш
+    е
+     
+    <
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    m
+    a
+    i
+    n
+    <
+    /
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    .
+     
+    П
+    і
+    с
+    л
+    я
+     
+    к
+    о
+    ж
+    н
+    о
+    ї
+     
+    з
+    м
+    і
+    н
+    и
+     
+    в
+    і
+    н
+     
+    н
+    а
+    д
+    с
+    и
+    л
+    а
+    є
+     
+    в
+    с
+    і
+     
+    з
+    н
+    а
+    ч
+    е
+    н
+    н
+    я
+     
+    в
+     
+    <
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    к
+    о
+    ж
+    н
+    е
+    <
+    /
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+     
+    в
+    і
+    д
+    к
+    р
+    и
+    т
+    е
+     
+    в
+    і
+    к
+    н
+    о
+    :
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    B
+    r
+    o
+    w
+    s
+    e
+    r
+    W
+    i
+    n
+    d
+    o
+    w
+    .
+    g
+    e
+    t
+    A
+    l
+    l
+    W
+    i
+    n
+    d
+    o
+    w
+    s
+    (
+    )
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    +
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    w
+    e
+    b
+    C
+    o
+    n
+    t
+    e
+    n
+    t
+    s
+    .
+    s
+    e
+    n
+    d
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    .
+     
+    Х
+    у
+    к
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    u
+    s
+    e
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    у
+     
+    к
+    о
+    ж
+    н
+    о
+    м
+    у
+     
+    в
+    і
+    к
+    н
+    і
+     
+    с
+    л
+    у
+    х
+    а
+    є
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    s
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    :
+    c
+    h
+    a
+    n
+    g
+    e
+    d
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    і
+     
+    о
+    н
+    о
+    в
+    л
+    ю
+    є
+     
+    с
+    в
+    і
+    й
+     
+    с
+    т
+    а
+    н
+    .
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    o
+    d
+    e
+    -
+    w
+    i
+    n
+    "
+     
+    d
+    a
+    t
+    a
+    -
+    f
+    i
+    l
+    e
+    =
+    "
+    С
+    х
+    е
+    м
+    а
+    "
+    >
+    <
+    p
+    r
+    e
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    o
+    d
+    e
+    "
+    >
+    m
+    a
+    i
+    n
+     
+    —
+     
+    є
+    д
+    и
+    н
+    е
+     
+    д
+    ж
+    е
+    р
+    е
+    л
+    о
+     
+    п
+    р
+    а
+    в
+    д
+    и
+    
+
+     
+     
+    │
+    
+
+     
+     
+    ├
+    ─
+     
+    s
+    t
+    o
+    r
+    e
+    :
+     
+    d
+    a
+    t
+    a
+     
+    +
+     
+    s
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    .
+    j
+    s
+    o
+    n
+    
+
+     
+     
+    │
+    
+
+     
+     
+    └
+    ─
+     
+    п
+    і
+    с
+    л
+    я
+     
+    к
+    о
+    ж
+    н
+    о
+    г
+    о
+     
+    s
+    e
+    t
+     
+    /
+     
+    r
+    e
+    s
+    e
+    t
+    :
+    
+
+     
+     
+     
+     
+     
+     
+     
+    f
+    o
+    r
+     
+    (
+    c
+    o
+    n
+    s
+    t
+     
+    w
+    i
+    n
+     
+    o
+    f
+     
+    B
+    r
+    o
+    w
+    s
+    e
+    r
+    W
+    i
+    n
+    d
+    o
+    w
+    .
+    g
+    e
+    t
+    A
+    l
+    l
+    W
+    i
+    n
+    d
+    o
+    w
+    s
+    (
+    )
+    )
+    
+
+     
+     
+     
+     
+     
+     
+     
+     
+     
+    w
+    i
+    n
+    .
+    w
+    e
+    b
+    C
+    o
+    n
+    t
+    e
+    n
+    t
+    s
+    .
+    s
+    e
+    n
+    d
+    (
+    '
+    s
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    :
+    c
+    h
+    a
+    n
+    g
+    e
+    d
+    '
+    ,
+     
+    a
+    l
+    l
+    )
+    
+
+     
+     
+     
+     
+     
+     
+     
+    o
+    n
+    C
+    h
+    a
+    n
+    g
+    e
+    (
+    a
+    l
+    l
+    )
+     
+     
+    ←
+     
+    т
+    е
+    ,
+     
+    щ
+    о
+     
+    в
+    м
+    і
+    є
+     
+    т
+    і
+    л
+    ь
+    к
+    и
+     
+    m
+    a
+    i
+    n
+    
+
+    
+
+    в
+    і
+    к
+    н
+    о
+     
+    н
+    а
+    л
+    а
+    ш
+    т
+    у
+    в
+    а
+    н
+    ь
+     
+    ─
+    ─
+     
+    u
+    s
+    e
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+     
+    ─
+    ─
+     
+    o
+    n
+    C
+    h
+    a
+    n
+    g
+    e
+     
+    →
+     
+    s
+    e
+    t
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    
+
+    г
+    о
+    л
+    о
+    в
+    н
+    е
+     
+    в
+    і
+    к
+    н
+    о
+     
+     
+     
+     
+    ─
+    ─
+     
+    u
+    s
+    e
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+     
+    ─
+    ─
+     
+    o
+    n
+    C
+    h
+    a
+    n
+    g
+    e
+     
+    →
+     
+    s
+    e
+    t
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    <
+    /
+    p
+    r
+    e
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    О
+    п
+    т
+    и
+    м
+    і
+    с
+    т
+    и
+    ч
+    н
+    е
+     
+    о
+    н
+    о
+    в
+    л
+    е
+    н
+    н
+    я
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    t
+    x
+    t
+    "
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    s
+    e
+    t
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    с
+    п
+    е
+    р
+    ш
+    у
+     
+    з
+    м
+    і
+    н
+    ю
+    є
+     
+    <
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    с
+    в
+    і
+    й
+    <
+    /
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+     
+    с
+    т
+    а
+    н
+     
+    (
+    п
+    о
+    в
+    з
+    у
+    н
+    о
+    к
+     
+    р
+    у
+    х
+    а
+    є
+    т
+    ь
+    с
+    я
+     
+    о
+    д
+    р
+    а
+    з
+    у
+    ,
+     
+    б
+    е
+    з
+     
+    з
+    а
+    т
+    р
+    и
+    м
+    к
+    и
+    )
+    ,
+     
+    а
+     
+    п
+    о
+    т
+    і
+    м
+     
+    н
+    а
+    д
+    с
+    и
+    л
+    а
+    є
+     
+    з
+    м
+    і
+    н
+    у
+     
+    в
+     
+    m
+    a
+    i
+    n
+    .
+     
+    Ч
+    е
+    р
+    е
+    з
+     
+    м
+    и
+    т
+    ь
+     
+    п
+    р
+    и
+    х
+    о
+    д
+    и
+    т
+    ь
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    s
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    :
+    c
+    h
+    a
+    n
+    g
+    e
+    d
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    з
+     
+    т
+    и
+    м
+    и
+     
+    с
+    а
+    м
+    и
+    м
+    и
+     
+    з
+    н
+    а
+    ч
+    е
+    н
+    н
+    я
+    м
+    и
+    .
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    s
+    t
+    a
+    c
+    k
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    o
+    n
+    C
+    h
+    a
+    n
+    g
+    e
+     
+    у
+     
+    s
+    e
+    t
+    u
+    p
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+     
+    —
+     
+    д
+    л
+    я
+     
+    m
+    a
+    i
+    n
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    t
+    x
+    t
+    "
+    >
+    Д
+    е
+    я
+    к
+    і
+     
+    н
+    а
+    л
+    а
+    ш
+    т
+    у
+    в
+    а
+    н
+    н
+    я
+     
+    м
+    о
+    ж
+    н
+    а
+     
+    з
+    а
+    с
+    т
+    о
+    с
+    у
+    в
+    а
+    т
+    и
+     
+    <
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+    л
+    и
+    ш
+    е
+    <
+    /
+    s
+    t
+    r
+    o
+    n
+    g
+    >
+     
+    в
+     
+    m
+    a
+    i
+    n
+    :
+     
+    т
+    е
+    м
+    а
+     
+    в
+    с
+    і
+    є
+    ї
+     
+    п
+    р
+    о
+    г
+    р
+    а
+    м
+    и
+    ,
+     
+    «
+    п
+    о
+    в
+    е
+    р
+    х
+     
+    у
+    с
+    і
+    х
+     
+    в
+    і
+    к
+    о
+    н
+    »
+    ,
+     
+    т
+    р
+    е
+    й
+    ,
+     
+    г
+    л
+    о
+    б
+    а
+    л
+    ь
+    н
+    і
+     
+    г
+    а
+    р
+    я
+    ч
+    і
+     
+    к
+    л
+    а
+    в
+    і
+    ш
+    і
+    ,
+     
+    а
+    в
+    т
+    о
+    з
+    а
+    п
+    у
+    с
+    к
+    .
+     
+    М
+    о
+    д
+    у
+    л
+    ь
+     
+    н
+    е
+     
+    з
+    н
+    а
+    є
+    ,
+     
+    щ
+    о
+     
+    з
+     
+    н
+    и
+    м
+    и
+     
+    р
+    о
+    б
+    и
+    т
+    и
+     
+    у
+     
+    в
+    а
+    ш
+    о
+    м
+    у
+     
+    п
+    р
+    о
+    е
+    к
+    т
+    і
+    ,
+     
+    т
+    о
+    м
+    у
+     
+    п
+    р
+    о
+    с
+    т
+    о
+     
+    в
+    и
+    к
+    л
+    и
+    к
+    а
+    є
+     
+    в
+    а
+    ш
+    у
+     
+    ф
+    у
+    н
+    к
+    ц
+    і
+    ю
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    a
+    p
+    p
+    l
+    y
+    S
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    (
+    a
+    l
+    l
+    )
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    .
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    n
+    a
+    t
+    i
+    v
+    e
+    T
+    h
+    e
+    m
+    e
+    .
+    t
+    h
+    e
+    m
+    e
+    S
+    o
+    u
+    r
+    c
+    e
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    u
+    l
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    l
+    e
+    a
+    n
+    "
+    >
+    <
+    l
+    i
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    '
+    s
+    y
+    s
+    t
+    e
+    m
+    '
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    —
+     
+    я
+    к
+     
+    у
+     
+    W
+    i
+    n
+    d
+    o
+    w
+    s
+     
+    /
+     
+    m
+    a
+    c
+    O
+    S
+    <
+    /
+    l
+    i
+    >
+    <
+    l
+    i
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    '
+    l
+    i
+    g
+    h
+    t
+    '
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    /
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    '
+    d
+    a
+    r
+    k
+    '
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    —
+     
+    п
+    р
+    и
+    м
+    у
+    с
+    о
+    в
+    о
+    <
+    /
+    l
+    i
+    >
+    <
+    /
+    u
+    l
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    t
+    x
+    t
+    "
+    >
+    П
+    і
+    с
+    л
+    я
+     
+    з
+    м
+    і
+    н
+    и
+     
+    в
+    с
+    і
+     
+    в
+    і
+    к
+    н
+    а
+     
+    о
+    т
+    р
+    и
+    м
+    у
+    ю
+    т
+    ь
+     
+    н
+    о
+    в
+    е
+     
+    з
+    н
+    а
+    ч
+    е
+    н
+    н
+    я
+     
+    м
+    е
+    д
+    і
+    а
+    з
+    а
+    п
+    и
+    т
+    у
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    p
+    r
+    e
+    f
+    e
+    r
+    s
+    -
+    c
+    o
+    l
+    o
+    r
+    -
+    s
+    c
+    h
+    e
+    m
+    e
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    .
+     
+    Я
+    к
+    щ
+    о
+     
+    C
+    S
+    S
+     
+    н
+    а
+    п
+    и
+    с
+    а
+    н
+    и
+    й
+     
+    ч
+    е
+    р
+    е
+    з
+     
+    з
+    м
+    і
+    н
+    н
+    і
+     
+    —
+     
+    т
+    е
+    м
+    а
+     
+    п
+    е
+    р
+    е
+    м
+    и
+    к
+    а
+    є
+    т
+    ь
+    с
+    я
+     
+    б
+    е
+    з
+     
+    ж
+    о
+    д
+    н
+    о
+    г
+    о
+     
+    р
+    я
+    д
+    к
+    а
+     
+    в
+     
+    R
+    e
+    a
+    c
+    t
+    .
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    o
+    d
+    e
+    -
+    w
+    i
+    n
+    "
+     
+    d
+    a
+    t
+    a
+    -
+    f
+    i
+    l
+    e
+    =
+    "
+    m
+    a
+    i
+    n
+    .
+    c
+    s
+    s
+    "
+    >
+    <
+    p
+    r
+    e
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    o
+    d
+    e
+    "
+    >
+    /
+    *
+     
+    C
+    S
+    S
+     
+    п
+    р
+    о
+    е
+    к
+    т
+    у
+     
+    —
+     
+    т
+    е
+    м
+    а
+     
+    п
+    р
+    а
+    ц
+    ю
+    є
+     
+    с
+    а
+    м
+    а
+     
+    *
+    /
+    
+
+    :
+    r
+    o
+    o
+    t
+     
+    {
+     
+    -
+    -
+    b
+    g
+    :
+     
+    #
+    f
+    6
+    f
+    7
+    f
+    9
+    ;
+     
+    -
+    -
+    t
+    e
+    x
+    t
+    :
+     
+    #
+    1
+    d
+    1
+    f
+    2
+    3
+    ;
+     
+    }
+    
+
+    
+
+    @
+    m
+    e
+    d
+    i
+    a
+     
+    (
+    p
+    r
+    e
+    f
+    e
+    r
+    s
+    -
+    c
+    o
+    l
+    o
+    r
+    -
+    s
+    c
+    h
+    e
+    m
+    e
+    :
+     
+    d
+    a
+    r
+    k
+    )
+     
+    {
+    
+
+     
+     
+    :
+    r
+    o
+    o
+    t
+     
+    {
+     
+    -
+    -
+    b
+    g
+    :
+     
+    #
+    1
+    1
+    1
+    2
+    1
+    4
+    ;
+     
+    -
+    -
+    t
+    e
+    x
+    t
+    :
+     
+    #
+    f
+    2
+    f
+    3
+    f
+    5
+    ;
+     
+    }
+    
+
+    }
+    <
+    /
+    p
+    r
+    e
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    Щ
+    о
+     
+    д
+    е
+     
+    з
+    а
+    с
+    т
+    о
+    с
+    о
+    в
+    у
+    є
+    м
+    о
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    t
+    b
+    l
+    "
+    >
+    <
+    t
+    a
+    b
+    l
+    e
+    >
+    <
+    t
+    h
+    e
+    a
+    d
+    >
+    <
+    t
+    r
+    >
+    <
+    t
+    h
+    >
+    Н
+    а
+    л
+    а
+    ш
+    т
+    у
+    в
+    а
+    н
+    н
+    я
+    <
+    /
+    t
+    h
+    >
+    <
+    t
+    h
+    >
+    Д
+    е
+    <
+    /
+    t
+    h
+    >
+    <
+    t
+    h
+    >
+    Я
+    к
+    <
+    /
+    t
+    h
+    >
+    <
+    /
+    t
+    r
+    >
+    <
+    /
+    t
+    h
+    e
+    a
+    d
+    >
+    <
+    t
+    b
+    o
+    d
+    y
+    >
+    <
+    t
+    r
+    >
+    <
+    t
+    d
+    >
+    Т
+    е
+    м
+    а
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    m
+    a
+    i
+    n
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    n
+    a
+    t
+    i
+    v
+    e
+    T
+    h
+    e
+    m
+    e
+    .
+    t
+    h
+    e
+    m
+    e
+    S
+    o
+    u
+    r
+    c
+    e
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    <
+    /
+    t
+    d
+    >
+    <
+    /
+    t
+    r
+    >
+    <
+    t
+    r
+    >
+    <
+    t
+    d
+    >
+    П
+    о
+    в
+    е
+    р
+    х
+     
+    у
+    с
+    і
+    х
+     
+    в
+    і
+    к
+    о
+    н
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    m
+    a
+    i
+    n
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    m
+    a
+    i
+    n
+    W
+    i
+    n
+    d
+    o
+    w
+    .
+    s
+    e
+    t
+    A
+    l
+    w
+    a
+    y
+    s
+    O
+    n
+    T
+    o
+    p
+    (
+    )
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    <
+    /
+    t
+    d
+    >
+    <
+    /
+    t
+    r
+    >
+    <
+    t
+    r
+    >
+    <
+    t
+    d
+    >
+    Р
+    о
+    з
+    м
+    і
+    р
+     
+    ш
+    р
+    и
+    ф
+    т
+    у
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    R
+    e
+    a
+    c
+    t
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    s
+    t
+    y
+    l
+    e
+    =
+    {
+    {
+     
+    f
+    o
+    n
+    t
+    S
+    i
+    z
+    e
+     
+    }
+    }
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    <
+    /
+    t
+    d
+    >
+    <
+    /
+    t
+    r
+    >
+    <
+    t
+    r
+    >
+    <
+    t
+    d
+    >
+    І
+    м
+    ʼ
+    я
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    R
+    e
+    a
+    c
+    t
+    <
+    /
+    t
+    d
+    >
+    <
+    t
+    d
+    >
+    <
+    c
+    o
+    d
+    e
+    >
+    {
+    s
+    e
+    t
+    t
+    i
+    n
+    g
+    s
+    .
+    u
+    s
+    e
+    r
+    N
+    a
+    m
+    e
+    }
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+    <
+    /
+    t
+    d
+    >
+    <
+    /
+    t
+    r
+    >
+    <
+    /
+    t
+    b
+    o
+    d
+    y
+    >
+    <
+    /
+    t
+    a
+    b
+    l
+    e
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+  </template>
+
+  <template id="lvl-l7">
+    <div class="body cols-2"><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Крок 1. Зберегти і розіслати — main</div><div class="txt"><code>src/main/settings/index.js</code> — функція <code>changed</code> і ще два канали. Кожен канал повертає результат <code>changed</code>, тобто всі значення.</div><div class="code-win" data-file="src/main/settings/index.js"><pre class="code">export function setupSettings({ onChange } = {}) {
+  // надіслати нові налаштування в УСІ вікна + повідомити main
+  function changed(all) {
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.webContents.send('settings:changed', all)
+    }
+    if (onChange) onChange(all)
+    return all
+  }
+
+  ipcMain.handle('settings:schema', () =&gt; SCHEMA)
+  ipcMain.handle('settings:get-all', () =&gt; store.getAll())
+  ipcMain.handle('settings:set', (_event, key, value) =&gt; changed(store.set(key, value)))
+  ipcMain.handle('settings:reset', () =&gt; changed(store.reset()))
+  // ... settings:open — без змін</pre></div><div class="sub-title"><span class="orange-slash">/</span>Крок 2. setSetting — React</div><div class="txt"><code>useSettings.js</code>, замініть заготовку:</div><div class="code-win" data-file="useSettings.js"><pre class="code">function setSetting(key, value) {
+  setSettings((old) =&gt; ({ ...old, [key]: value })) // одразу на екрані
+  window.settings.set(key, value) // і в main → у файл → в усі вікна
+}</pre></div></div><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Крок 3. Тема і «поверх усіх» — main</div><div class="txt"><code>src/main/index.js</code>, функція <code>applySettings</code>:</div><div class="code-win" data-file="src/main/index.js"><pre class="code">// Що робить САМЕ ЦЕЙ проект, коли налаштування змінились
+function applySettings(all) {
+  nativeTheme.themeSource = all.theme // 'system' | 'light' | 'dark' — для всіх вікон
+  if (mainWindow) mainWindow.setAlwaysOnTop(all.alwaysOnTop)
+}</pre></div><div class="txt">Виклики вже є в каркасі — подивіться, звідки вона викликається:</div><div class="code-win" data-file="src/main/index.js — whenReady"><pre class="code">// уже є в app.whenReady():
+const settings = setupSettings({ onChange: applySettings })
+createMenu()
+createWindow()
+applySettings(settings) // застосувати збережене одразу при запуску</pre></div><div class="sub-title"><span class="orange-slash">/</span>Крок 4. Головне вікно — App.jsx</div><div class="txt">Підключіть хук і використайте два значення. Спробуйте самі: імпорт, <code>const [settings] = useSettings()</code>, <code>if (!settings) return null</code>, <code>fontSize</code> у <code>style</code> і імʼя в заголовку.</div><div class="hint"><span class="h-label">💡 Готовий App.jsx</span><div class="h-body block"><div class="code-win" data-file="src/renderer/src/App.jsx"><pre class="code">import { useSettings } from './settings/useSettings'
+
+function App() {
+  const [settings] = useSettings()
+  if (!settings) return null
+
+  return (
+    &lt;main className="demo" style={{ fontSize: settings.fontSize }}&gt;
+      &lt;h1&gt;Привіт, {settings.userName || 'друже'}! 👋&lt;/h1&gt;
+      &lt;p&gt;
+        Це демо-застосунок. Відкрийте налаштування кнопкою нижче або клавішами &lt;kbd&gt;Ctrl&lt;/kbd&gt; +{' '}
+        &lt;kbd&gt;,&lt;/kbd&gt; — і змінюйте тему, розмір шрифту та імʼя. Зміни зʼявляються тут одразу.
+      &lt;/p&gt;
+      &lt;button className="demo-btn" onClick={() =&gt; window.settings.open()}&gt;
+        ⚙️ Налаштування
+      &lt;/button&gt;
+    &lt;/main&gt;
+  )
+}
+
+export default App</pre></div></div></div></div></div>
+    <div class="body " style="grid-template-columns:.9fr 1.1fr"><div class="stack"><div class="steps"><div class="step"><div>Перезапустіть <code>npm run dev</code> і відкрийте налаштування.</div></div><div class="step"><div><strong>Тема</strong> → «Темна»: темніють обидва вікна. «Як у системі» — як у вашій ОС.</div></div><div class="step"><div><strong>Розмір шрифту</strong>: рухаєте повзунок — текст у головному вікні змінюється наживо.</div></div><div class="step"><div><strong>Імʼя</strong>: друкуєте — заголовок «Привіт, …!» змінюється з кожною літерою.</div></div><div class="step"><div><strong>Поверх усіх</strong>: увімкніть і відкрийте браузер — головне вікно лишається зверху.</div></div><div class="step"><div><strong>Скинути</strong> — усе повертається до значень зі схеми.</div></div><div class="step"><div>Закрийте програму і запустіть знову — налаштування на місці.</div></div></div><div class="checkpoint"><b>✅ Перевірка:</b> обидва вікна оновлюються одночасно, а після перезапуску налаштування зберігаються.</div><div class="hint"><span class="h-label">💡 Головне вікно не оновлюється</span><span class="h-body">Немає розсилки в <code>changed</code> або в <code>useSettings</code> немає <code>onChange</code> (рівень 5).</span></div><div class="hint"><span class="h-label">💡 Повзунок «відскакує» назад</span><span class="h-body"><code>setSetting</code> не оновлює свій стан першим рядком.</span></div><div class="hint"><span class="h-label">💡 Тема змінюється лише у вікні налаштувань</span><span class="h-body">Не написали <code>nativeTheme.themeSource</code> в <code>applySettings</code> або в <code>main.css</code> немає <code>@media (prefers-color-scheme: dark)</code>.</span></div><div class="hint"><span class="h-label">💡 Error: Невідоме налаштування</span><span class="h-body">Ключ у <code>set('…')</code> не збігається з <code>key</code> у схемі — перевірте великі й малі літери.</span></div></div><img class="shot" src="/img/live.jpg" alt="Темна тема в обох вікнах, імʼя Олена і шрифт 20px"></div>
+    <ul class="shoot" data-shoot><li>Скрін <strong>двох вікон у темній темі</strong>: у головному — ваше імʼя і збільшений шрифт.</li><li>Можна додати скрін <code>settings.json</code> після змін.</li></ul>
+  </template>
+
+  <template id="lvl-l8">
+    <div class="body cols-3"><div class="card "><div class="card-kicker">Беремо свій проект</div><div class="txt">Будь-який ваш застосунок на шаблоні <strong>electron-vite (React)</strong>: Нотатник, Пульс ПК, Кишеня, Фокус або власний. Зробіть копію папки або коміт у git — щоб було куди повернутися.</div></div><div class="card "><div class="card-kicker">Скопіюйте 3 частини</div><div class="tbl"><table><thead><tr><th>З каркаса</th><th>У ваш проект</th></tr></thead><tbody><tr><td><code>src/main/settings/</code></td><td><code>src/main/settings/</code></td></tr><tr><td><code>src/preload/settings.js</code></td><td><code>src/preload/settings.js</code></td></tr><tr><td><code>src/renderer/src/settings/</code></td><td><code>src/renderer/src/settings/</code></td></tr></tbody></table></div></div><div class="card "><div class="card-kicker">І 4 правки</div><ul class="clean"><li><code>preload/index.js</code> — <code>window.settings</code></li><li><code>main/index.js</code> — <code>setupSettings</code> і <code>applySettings</code></li><li><code>main.jsx</code> — <code>#settings</code></li><li><code>schema.js</code> — ваші поля</li></ul></div></div>
+    <div class="body cols-2"><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Правка 1. preload/index.js</div><div class="code-win" data-file="src/preload/index.js"><pre class="code">import { contextBridge } from 'electron'
+import { electronAPI } from '@electron-toolkit/preload'
+import { settingsApi } from './settings' // ← 1
+
+const api = {}
+
+if (process.contextIsolated) {
+  try {
+    contextBridge.exposeInMainWorld('electron', electronAPI)
+    contextBridge.exposeInMainWorld('api', api)
+    contextBridge.exposeInMainWorld('settings', settingsApi) // ← 2
+  } catch (error) {
+    console.error(error)
+  }
+} else {
+  window.electron = electronAPI
+  window.api = api
+  window.settings = settingsApi // ← 3
+}</pre></div><div class="sub-title"><span class="orange-slash">/</span>Правка 2. main/index.js</div><div class="code-win" data-file="src/main/index.js"><pre class="code">import { nativeTheme } from 'electron' // або додайте в наявний import
+import { setupSettings, openSettingsWindow } from './settings'
+
+function applySettings(all) {
+  nativeTheme.themeSource = all.theme
+  // + те, що потрібно вашому проекту (див. приклади)
+}
+
+app.whenReady().then(() =&gt; {
+  // ... те, що вже було
+  const settings = setupSettings({ onChange: applySettings })
+  createWindow()
+  applySettings(settings)
+})</pre></div><div class="sub-title"><span class="orange-slash">/</span>Правка 3. main.jsx</div><div class="txt">Так само, як на рівні 4: <code>import SettingsPage</code>, <code>isSettings</code> і умова в <code>render</code>.</div></div><div class="stack"><div class="sub-title"><span class="orange-slash">/</span>Правка 4. schema.js — ваші поля</div><div class="txt">Видаліть демо-поля, які не потрібні (<code>theme</code> корисно залишити), і додайте свої. Приклади:</div><div class="code-win" data-file="schema.js — приклади"><pre class="code">// Пульс ПК
+{ key: 'interval', label: 'Оновлювати кожні', type: 'range', min: 1, max: 10, unit: ' с', default: 2 },
+// Кишеня
+{ key: 'limit', label: 'Памʼятати записів', type: 'range', min: 10, max: 100, default: 50 },
+// Фокус
+{ key: 'workMin', label: 'Хвилин роботи', type: 'range', min: 5, max: 60, default: 25 },
+{ key: 'sound', label: 'Звук наприкінці', type: 'toggle', default: true },
+// Нотатник
+{ key: 'autosave', label: 'Автозбереження', type: 'toggle', default: true },</pre></div><div class="sub-title"><span class="orange-slash">/</span>Як відкрити і як використати</div><div class="code-win" data-file="Відкрити / прочитати"><pre class="code">// кнопка в React — у будь-якому компоненті
+&lt;button onClick={() =&gt; window.settings.open()}&gt;⚙️&lt;/button&gt;
+
+// пункт меню трею або Menu (main)
+{ label: 'Налаштування…', click: () =&gt; openSettingsWindow() }
+
+// значення в компоненті
+const [settings] = useSettings()</pre></div><div class="txt">Значення для main (інтервал таймера, ліміт історії) читайте в <code>applySettings(all)</code>: зберіть у змінну і використовуйте у своєму коді.</div><div class="hint"><span class="h-label">💡 Вікно програми без рамки або програма живе в треї</span><span class="h-body">Викликайте <code>openSettingsWindow()</code> без батька — вікно налаштувань буде звичайним, з рамкою.</span></div><div class="hint"><span class="h-label">💡 ESLint: «is missing in props validation»</span><span class="h-body">У <code>eslint.config.mjs</code> в <code>rules</code> додайте <code>'react/prop-types': 'off'</code> — як у каркасі. На роботу програми це не впливає.</span></div><div class="hint"><span class="h-label">💡 Проект не з шаблону, немає @electron-toolkit/utils</span><span class="h-body">У <code>window.js</code> замініть <code>is.dev</code> на <code>!app.isPackaged</code> і імпортуйте <code>app</code> з <code>electron</code>.</span></div><div class="hint"><span class="h-label">💡 Стилі проекту «попливли» у вікні налаштувань</span><span class="h-body">Усі класи модуля мають префікс <code>st-</code>, а сторінка має власний фон. Якщо ваш CSS змінює всі <code>input</code> чи <code>button</code> — зробіть його вибірковішим.</span></div></div></div>
+    <div class="body "><div class="checkpoint"><b>✅ Перевірка:</b> у вашому проекті відкривається вікно налаштувань з <strong>вашими полями</strong>, зміна хоча б одного поля одразу впливає на програму, а після перезапуску значення зберігаються.</div></div>
+    <ul class="shoot" data-shoot><li>Скрін <strong>вашого проекту</strong> разом із вікном налаштувань.</li><li>Скрін <code>schema.js</code> з вашими полями.</li></ul>
+  </template>
+
+  <template id="lvl-l9">
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    b
+    o
+    d
+    y
+     
+    c
+    o
+    l
+    s
+    -
+    2
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+     
+    "
+    >
+    <
+    d
+    i
+    v
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    a
+    r
+    d
+    -
+    k
+    i
+    c
+    k
+    e
+    r
+    "
+    >
+    П
+    е
+    р
+    е
+    в
+    і
+    р
+    т
+    е
+     
+    с
+    в
+    і
+    й
+     
+    м
+    о
+    д
+    у
+    л
+    ь
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    u
+    l
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    c
+    l
+    e
+    a
+    n
+    "
+    >
+    <
+    l
+    i
+    >
+    Д
+    о
+    д
+    а
+    л
+    и
+     
+    п
+    о
+    л
+    е
+     
+    в
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    s
+    c
+    h
+    e
+    m
+    a
+    .
+    j
+    s
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    →
+     
+    в
+    о
+    н
+    о
+     
+    с
+    а
+    м
+    е
+     
+    з
+    ʼ
+    я
+    в
+    и
+    л
+    о
+    с
+    ь
+     
+    у
+     
+    в
+    і
+    к
+    н
+    і
+    <
+    /
+    l
+    i
+    >
+    <
+    l
+    i
+    >
+    Д
+    р
+    у
+    г
+    е
+     
+    н
+    а
+    т
+    и
+    с
+    к
+    а
+    н
+    н
+    я
+     
+    <
+    c
+    o
+    d
+    e
+    >
+    C
+    t
+    r
+    l
+     
+    +
+     
+    ,
+    <
+    /
+    c
+    o
+    d
+    e
+    >
+     
+    н
+    е
+     
+    с
+    т
+    в
+    о
+    р
+    ю
+    є
+     
+    д
+    р
+    у
+    г
+    е
+     
+    в
+    і
+    к
+    н
+    о
+    <
+    /
+    l
+    i
+    >
+    <
+    l
+    i
+    >
+    З
+    м
+    і
+    н
+    а
+     
+    у
+     
+    в
+    і
+    к
+    н
+    і
+     
+    н
+    а
+    л
+    а
+    ш
+    т
+    у
+    в
+    а
+    н
+    ь
+     
+    о
+    д
+    р
+    а
+    з
+    у
+     
+    в
+    и
+    д
+    н
+    а
+     
+    в
+     
+    г
+    о
+    л
+    о
+    в
+    н
+    о
+    м
+    у
+    <
+    /
+    l
+    i
+    >
+    <
+    l
+    i
+    >
+    Т
+    е
+    м
+    а
+     
+    п
+    е
+    р
+    е
+    м
+    и
+    к
+    а
+    є
+    т
+    ь
+    с
+    я
+     
+    в
+     
+    у
+    с
+    і
+    х
+     
+    в
+    і
+    к
+    н
+    а
+    х
+    <
+    /
+    l
+    i
+    >
+    <
+    l
+    i
+    >
+    П
+    і
+    с
+    л
+    я
+     
+    п
+    е
+    р
+    е
+    з
+    а
+    п
+    у
+    с
+    к
+    у
+     
+    з
+    н
+    а
+    ч
+    е
+    н
+    н
+    я
+     
+    т
+    і
+     
+    с
+    а
+    м
+    і
+    ,
+     
+    «
+    С
+    к
+    и
+    н
+    у
+    т
+    и
+    »
+     
+    п
+    о
+    в
+    е
+    р
+    т
+    а
+    є
+     
+    з
+    н
+    а
+    ч
+    е
+    н
+    н
+    я
+     
+    з
+    і
+     
+    с
+    х
+    е
+    м
+    и
+    <
+    /
+    l
+    i
+    >
+    <
+    l
+    i
+    >
+    М
+    о
+    д
+    у
+    л
+    ь
+     
+    п
+    р
+    а
+    ц
+    ю
+    є
+     
+    у
+     
+    в
+    а
+    ш
+    о
+    м
+    у
+     
+    п
+    р
+    о
+    е
+    к
+    т
+    і
+     
+    з
+     
+    р
+    і
+    в
+    н
+    я
+     
+    8
+    <
+    /
+    l
+    i
+    >
+    <
+    /
+    u
+    l
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+    <
+    i
+    m
+    g
+     
+    c
+    l
+    a
+    s
+    s
+    =
+    "
+    s
+    h
+    o
+    t
+    "
+     
+    s
+    r
+    c
+    =
+    "
+    /
+    i
+    m
+    g
+    /
+    t
+    i
+    t
+    l
+    e
+    .
+    j
+    p
+    g
+    "
+     
+    a
+    l
+    t
+    =
+    "
+    Г
+    о
+    л
+    о
+    в
+    н
+    е
+     
+    в
+    і
+    к
+    н
+    о
+     
+    і
+     
+    в
+    і
+    к
+    н
+    о
+     
+    н
+    а
+    л
+    а
+    ш
+    т
+    у
+    в
+    а
+    н
+    ь
+    "
+    >
+    <
+    /
+    d
+    i
+    v
+    >
+  </template>
+
+  <script src="/levels.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { LESSON, LEVELS, MAX, quizPoints } = window.CREATOR;
+    const KEY = 'creator-electron7-student';
+    const $ = (s, el = document) => el.querySelector(s);
+    const app = $('#app');
+
+    // ---------- тести ----------
+    const QUIZ = {
+      l2: [
+        { q: 'Який файл змінюємо, щоб підлаштувати модуль під свій проект?', o: ['schema.js', 'store.js', 'window.js', 'settings.css'], ok: 0, ex: 'Схема описує поля. Решта файлів модуля однакова для всіх проектів.' },
+        { q: 'Де зберігається <code>settings.json</code>?', o: ['У папці src проекту', 'У папці userData', 'У localStorage вікна', 'У package.json'], ok: 1, ex: 'app.getPath("userData") — папка, куди програмі можна писати і після встановлення.' },
+        { q: 'Як вікно налаштувань розуміє, що показати <code>SettingsPage</code>, а не <code>App</code>?', o: ['За розміром вікна', 'Через окремий index2.html', 'За #settings в адресі сторінки', 'Через localStorage'], ok: 2, ex: 'main.jsx перевіряє window.location.hash === "#settings".' },
+        { q: 'Який виклик чекає відповідь від main?', o: ['ipcRenderer.send', 'ipcRenderer.invoke', 'ipcRenderer.on', 'webContents.send'], ok: 1, ex: 'invoke повертає Promise з тим, що повернув ipcMain.handle.' },
+      ],
+      l6: [
+        { q: 'Хто повідомляє всі вікна, що налаштування змінились?', o: ['Вікно налаштувань напряму пише в головне', 'main через webContents.send у кожне вікно', 'localStorage', 'React сам'], ok: 1, ex: 'Вікна не бачать одне одного. Лише main знає всі вікна: BrowserWindow.getAllWindows().' },
+        { q: 'Навіщо <code>onChange</code> повертає функцію?', o: ['Щоб зберегти файл', 'Щоб відписатися, коли компонент зникає', 'Щоб відкрити вікно', 'Щоб отримати схему'], ok: 1, ex: 'Її повертаємо з useEffect — React викличе її сам.' },
+        { q: '<code>nativeTheme.themeSource = \'dark\'</code> — що станеться?', o: ['Зміниться тема Windows', 'Темним стане лише вікно налаштувань', 'Усі вікна програми отримають prefers-color-scheme: dark', 'Нічого без перезапуску'], ok: 2, ex: 'Тема змінюється для всієї програми, CSS з @media реагує одразу.' },
+        { q: 'Чому <code>setAlwaysOnTop</code> викликаємо в main?', o: ['Це метод BrowserWindow — він є лише в main', 'Так швидше', 'React не вміє з булевими значеннями', 'Бо так у схемі'], ok: 0, ex: 'Вікна (renderer) не мають доступу до BrowserWindow — тому існує onChange для main.' },
+      ],
+      l9: [
+        { q: 'Що дає <code>{ ...DEFAULTS, ...saved }</code>?', o: ['Видаляє старі значення', 'Нові поля схеми отримують значення за замовчуванням, збережені — не губляться', 'Копіює файл', 'Скидає налаштування'], ok: 1, ex: 'Спершу всі значення за замовчуванням, поверх — збережені.' },
+        { q: 'Навіщо змінна <code>settingsWindow</code> поза функцією?', o: ['Щоб памʼятати відкрите вікно і не створювати друге', 'Щоб вікно було темним', 'Щоб зберегти файл', 'Так вимагає Vite'], ok: 0, ex: 'Якщо вікно вже є — focus(), інакше — нове.' },
+        { q: 'Що буде, якщо не обнулити <code>settingsWindow</code> на <code>closed</code>?', o: ['Нічого', 'Наступне відкриття — помилка Object has been destroyed', 'Вікно стане модальним', 'Файл не збережеться'], ok: 1, ex: 'Змінна памʼятатиме знищене вікно.' },
+        { q: 'Що робить готова функція <code>clean</code>?', o: ['Видаляє файл', 'Приводить значення до типу і меж поля', 'Очищає форму', 'Закриває вікно'], ok: 1, ex: 'Повзунок — число в межах min…max, вмикач — true/false, список — лише варіант з options.' },
+        { q: 'Що робить <code>setSetting</code> першим рядком?', o: ['Пише у файл', 'Оновлює стан свого вікна, щоб зміна була видна одразу', 'Відкриває вікно', 'Перезапускає програму'], ok: 1, ex: 'Оптимістичне оновлення: спершу на екрані, потім у main.' },
+        { q: 'Що треба, щоб у вікні був <code>window.settings</code>?', o: ['Підключити settingsApi в preload через contextBridge', 'Імпортувати store.js у React', 'Додати #settings', 'Встановити пакет electron-store'], ok: 0, ex: 'exposeInMainWorld("settings", settingsApi) — і обидва вікна мають той самий preload.' },
+      ],
+    };
+
+    // ---------- стан ----------
+    const newId = () => 's-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-6);
+    function load() { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.id) return o; } catch (e) {} return { id: newId(), name: '', group: '' }; }
+    let S = load();
+    let ME = null;                // запис із сервера (рівні, бали)
+    let META = { groups: [] };
+    let ONLINE = false;
+    let view = { name: 'start' };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+    const lvState = (id) => (ME && ME.lv && ME.lv[id]) || null;
+    const isDone = (id) => { const r = lvState(id); return !!r && r.st !== 'returned'; };
+    const unlocked = (i) => i === 0 || !!lvState(LEVELS[i - 1].id);
+
+    // ---------- мережа ----------
+    async function api(path, body) {
+      const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+      let j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error(j.error || 'Помилка ' + r.status);
+      return j;
+    }
+    function setNet(ok) {
+      ONLINE = ok;
+      const n = $('#tb-net');
+      n.innerHTML = ok ? '<i>🟢</i><span>Адмін бачить прогрес</span>' : '<i>🟠</i><span>Немає зв’язку</span>';
+      n.classList.toggle('off', !ok);
+    }
+    let es = null;
+    function listen() {
+      if (es) es.close();
+      es = new EventSource('/api/stream?id=' + encodeURIComponent(S.id));
+      es.addEventListener('meta', (e) => { META = JSON.parse(e.data); setNet(true); if (view.name === 'start') renderStart(); });
+      es.addEventListener('me', (e) => { setMe(JSON.parse(e.data)); setNet(true); });
+      es.onerror = () => setNet(false);
+      es.onopen = () => { setNet(true); flushQuiz(); lastPos = ''; report(); };
+    }
+    function setMe(m) {
+      const old = ME; ME = m;
+      if (old) notifyChanges(old, m);
+      head();
+      if (view.name === 'map') renderMap();
+      if (view.name === 'level') refreshTask();
+      if (view.name === 'final') renderFinal();
+    }
+    function notifyChanges(a, b) {
+      for (const l of LEVELS) {
+        const x = (a.lv || {})[l.id], y = (b.lv || {})[l.id];
+        if (!y || (x && x.st === y.st && x.pts === y.pts)) continue;
+        if (y.st === 'approved') toast(`✅ ${l.title}: зараховано +${y.pts}`);
+        if (y.st === 'returned') toast(`↩ ${l.title}: треба доробити`);
+      }
+      if ((b.bonus || 0) !== (a.bonus || 0)) toast((b.bonus > a.bonus ? '🎁 Бонус +' : 'Бонус ') + (b.bonus - a.bonus));
+    }
+    let wT = null;
+    let lastPos = '';
+    function where(level, phase) {
+      view.pos = { level, phase };
+      const k = level + '|' + phase; if (k === lastPos) return; lastPos = k;
+      clearTimeout(wT); wT = setTimeout(report, 200);
+    }
+    function report() { if (!ME || !view.pos) return; api('/api/where', { id: S.id, ...view.pos }).catch(() => {}); }
+
+    // тест, пройдений без звʼязку, надішлеться пізніше
+    function queueQuiz(level, mistakes) { S.quiz = S.quiz || {}; S.quiz[level] = mistakes; save(); flushQuiz(); }
+    function flushQuiz() {
+      if (!S.quiz || !ME) return;
+      for (const [level, mistakes] of Object.entries(S.quiz)) {
+        api('/api/quiz', { id: S.id, level, mistakes }).then((j) => { delete S.quiz[level]; save(); setMe(j.me); }).catch(() => {});
+      }
+    }
+
+    // ---------- шапка ----------
+    function head() {
+      $('#topbar').style.display = view.name === 'start' ? 'none' : '';
+      $('#tb-who').textContent = `👤 ${S.name || '—'} · ${S.group || '—'}`;
+      const total = ME ? ME.total : 0;
+      $('#tb-score').textContent = `⭐ ${total} / ${MAX}`;
+      const done = LEVELS.filter((l) => isDone(l.id)).length;
+      $('#tb-bar').style.width = (done / LEVELS.length * 100) + '%';
+    }
+
+    // ---------- логотип ----------
+    const LOGO = (id) => `<svg class="mini-logo" viewBox="0 0 350 110" xmlns="http://www.w3.org/2000/svg" aria-label="Creator IT Academy">
+      <polygon points="34,12 45,12 20,76 9,76" fill="#f39200" />
+      <text x="48" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55" letter-spacing="-1">creat</text>
+      <g transform="translate(222, 49)"><clipPath id="${id}"><circle cx="0" cy="0" r="16.5" /></clipPath>
+        <g clip-path="url(#${id})"><rect x="-18" y="-18" width="36" height="18" fill="#0057b7" /><rect x="-18" y="0" width="36" height="18" fill="#ffd700" /></g></g>
+      <text x="244" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55">r</text>
+      <text x="33" y="102" fill="#9ca3af" font-family="Montserrat, sans-serif" font-weight="400" font-size="28" letter-spacing="1.5">IT Academy</text></svg>`;
+    const LOGO_BIG = `<svg width="300" height="107" viewBox="0 0 350 125" xmlns="http://www.w3.org/2000/svg" aria-label="Creator IT Academy" style="max-width:100%">
+      <rect width="350" height="125" rx="8" fill="#050505" />
+      <polygon points="34,12 45,12 20,76 9,76" fill="#f39200" />
+      <text x="48" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55" letter-spacing="-1">creat</text>
+      <g transform="translate(222, 49)"><clipPath id="ua-big"><circle cx="0" cy="0" r="16.5" /></clipPath>
+        <g clip-path="url(#ua-big)"><rect x="-18" y="-18" width="36" height="18" fill="#0057b7" /><rect x="-18" y="0" width="36" height="18" fill="#ffd700" /></g></g>
+      <text x="244" y="67" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="700" font-size="55">r</text>
+      <text x="33" y="108" fill="#ffffff" font-family="Montserrat, sans-serif" font-weight="300" font-size="34" letter-spacing="1.5">IT Academy</text></svg>`;
+    $('.logo-slot').outerHTML = LOGO('ua-top').replace('<svg class="mini-logo"', '<svg class="mini-logo" data-go="map"');
+
+    // ---------- підсвітка коду ----------
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function highlight(src, term) {
+      const re = term
+        ? /(#[^\n]*)|\b(npm|npx|cd|node|install|run|dev)\b|((?<=\s)--?[\w-]*)/g
+        : /(\{\/\*[\s\S]*?\*\/\}|\/\/[^\n]*)|('[^'\n]*'|"[^"\n]*"|`[^`]*`)|(=>|<\/?[A-Za-z][\w.]*|<\/?>|\/?>)|\b(import|from|export|default|function|return|const|let|if|else|true|false|null|require|new|async|await|typeof|try|catch|finally|throw)\b|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g;
+      let out = '', last = 0, m;
+      while ((m = re.exec(src))) {
+        out += esc(src.slice(last, m.index));
+        const t = esc(m[0]);
+        if (term) out += m[1] ? `<span class="tok-c">${t}</span>` : m[2] ? `<span class="tok-k">${t}</span>` : `<span class="tok-n">${t}</span>`;
+        else { const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? (m[0] === '=>' ? 'k' : 't') : m[4] ? 'k' : m[5] ? 'n' : 'f'; out += `<span class="tok-${cls}">${t}</span>`; }
+        last = re.lastIndex;
+      }
+      return out + esc(src.slice(last));
+    }
+    function decorate(root) {
+      root.querySelectorAll('.code-win').forEach((win) => {
+        const pre = win.querySelector('pre.code'); const raw = pre.textContent;
+        pre.dataset.raw = raw; pre.innerHTML = highlight(raw, !!win.dataset.term);
+        const bar = document.createElement('div'); bar.className = 'code-bar';
+        bar.innerHTML = `<i></i><i></i><i></i><span>${esc(win.dataset.file || '')}</span><button class="copy-btn" type="button">Копіювати</button>`;
+        win.prepend(bar);
+      });
+    }
+
+    // ---------- екран 1: старт ----------
+    function renderStart(msg) {
+      view = { name: 'start' }; head();
+      const groups = META.groups || [];
+      if (!document.getElementById('start-screen')) {
+        app.innerHTML = `<section class="screen title-grid" id="start-screen">
+          <div>
+            ${LOGO_BIG}
+            <div class="eyebrow">Курс ${esc(LESSON.course)} · Урок №${LESSON.num}</div>
+            <h1 class="hero-title"><span class="highlight-react">Вікно</span><br><span class="orange-slash">/</span><span class="highlight-gold">налаштувань</span></h1>
+            <p class="hero-subtitle">Пишемо модуль налаштувань, який підходить до будь-якого Electron-проекту: окреме вікно, файл settings.json і зміни, що одразу видно в усіх вікнах. Наприкінці підключаєш його до свого застосунку. Проходь рівні, надсилай скріни — і збирай бали.</p>
+            <div class="meta-badges">
+              <span class="pill">⏱ 120 хвилин</span>
+              <span class="pill">🧩 ${LEVELS.length} рівнів</span>
+              <span class="pill">⭐ ${MAX} балів</span>
+              <span class="pill">📸 скрін або фото етапу</span>
+            </div>
+            <div class="join">
+              <label class="lbl" for="name">Твоє ім’я та прізвище</label>
+              <input class="inp" id="name" maxlength="60" autocomplete="name" placeholder="Напр.: Олена Коваль">
+              <div class="lbl" style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--creator-orange)">Твоя група</div>
+              <div class="groups" id="groups"></div>
+              <div class="form-msg" id="form-msg"></div>
+              <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+                <button class="nav-btn primary big" id="go">Почати урок →</button>
+                <button class="linkish" id="other" hidden>Я інший учень</button>
+              </div>
+            </div>
+          </div>
+          <div class="title-artwork"><img src="/img/title.jpg" alt="Демо-застосунок і вікно налаштувань"></div>
+        </section>`;
+        $('#name').value = S.name || '';
+        $('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+        $('#go').addEventListener('click', join);
+        $('#other').addEventListener('click', () => {
+          if (!$('#other').dataset.armed) { $('#other').dataset.armed = 1; $('#other').textContent = 'Натисни ще раз — почати з нуля'; return; }
+          S = { id: newId(), name: '', group: '' }; ME = null; save(); listen(); app.innerHTML = ''; renderStart();
+        });
+      }
+      $('#other').hidden = !ME;
+      const box = $('#groups');
+      box.innerHTML = groups.length ? groups.map((g) => `<button type="button" data-g="${esc(g)}" class="${g === S.group ? 'on' : ''}">${esc(g)}</button>`).join('')
+        : `<span class="txt">${ONLINE ? 'Груп ще немає — попроси адміна додати.' : 'Підключаємося до сервера…'}</span>`;
+      box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { S.group = b.dataset.g; box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
+      if (msg) $('#form-msg').textContent = msg;
+    }
+    async function join() {
+      const name = $('#name').value.trim().replace(/\s+/g, ' ');
+      if (name.length < 2) return renderStart('Введи ім’я та прізвище');
+      if (!S.group) return renderStart('Обери свою групу');
+      S.name = name; save();
+      const b = $('#go'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Підключаємося…';
+      try { const j = await api('/api/hello', { id: S.id, name: S.name, group: S.group }); ME = j.me; renderMap(); }
+      catch (e) { b.disabled = false; b.textContent = 'Почати урок →'; renderStart(ONLINE ? e.message : 'Немає зв’язку з сервером. Перевір Wi-Fi і спробуй ще раз.'); }
+    }
+
+    // ---------- екран 2: карта ----------
+    function stateBadge(l, i) {
+      const r = lvState(l.id);
+      if (!r) return unlocked(i) ? '<span class="lv-state st-go">▶ Почати</span>' : '<span class="lv-state">🔒 Закрито</span>';
+      if (r.st === 'pending') return '<span class="lv-state st-pending">⏳ На перевірці</span>';
+      if (r.st === 'returned') return '<span class="lv-state st-ret">↩ Доробити</span>';
+      return `<span class="lv-state st-ok">✅ +${r.pts} ${l.type === 'quiz' && r.mist ? `· помилок: ${r.mist}` : ''}</span>`;
+    }
+    function nextIndex() { const i = LEVELS.findIndex((l, k) => unlocked(k) && !lvState(l.id)); return i; }
+    function renderMap() {
+      view = { name: 'map', pos: view.pos }; head(); where(null, 'map');
+      const nx = nextIndex();
+      const allDone = LEVELS.every((l) => lvState(l.id));
+      const ret = LEVELS.filter((l) => (lvState(l.id) || {}).st === 'returned');
+      app.innerHTML = `<section class="screen">
+        <div class="slide-header">
+          <div>
+            <div class="tag-row"><div class="slide-step-tag">Electron · Урок 7</div><div class="slide-step-tag pts">⭐ ${ME ? ME.total : 0} / ${MAX}</div>${ME && ME.bonus ? `<div class="slide-step-tag game">🎁 бонус ${ME.bonus > 0 ? '+' : ''}${ME.bonus}</div>` : ''}</div>
+            <h2 class="slide-title"><span class="orange-slash">/</span>Карта уроку</h2>
+          </div>
+          ${allDone ? '<button class="nav-btn primary big" data-go="final">🏁 Мій підсумок</button>' : nx >= 0 ? `<button class="nav-btn primary big" data-lvl="${nx}">${lvState(LEVELS[0].id) ? 'Продовжити' : 'Почати'}: рівень ${nx + 1} →</button>` : ''}
+        </div>
+        ${ret.length ? `<div class="status-box ret" style="margin-bottom:16px">↩ Адмін повернув на доопрацювання: <b>${ret.map((l) => esc(l.title)).join(', ')}</b>. Відкрий рівень, виправ і надішли ще раз.</div>` : ''}
+        <div class="map-grid">
+          ${LEVELS.map((l, i) => {
+            const r = lvState(l.id);
+            return `<button class="lv-card ${l.type} ${unlocked(i) ? '' : 'locked'} ${i === nx ? 'here' : ''}" data-lvl="${i}" ${unlocked(i) ? '' : 'disabled'}>
+              <div class="lv-num">РІВЕНЬ ${i + 1} · ${esc(l.tag).toUpperCase()} · ${l.points} Б</div>
+              <div class="lv-title">${l.icon} ${esc(l.title)}</div>
+              <div class="lv-kind">${l.type === 'quiz' ? '🧩 Тест — бали одразу' : '📸 Скрін або фото — бали ставить адмін'}</div>
+              ${r && r.st === 'returned' && r.comment ? `<div class="lv-comment">💬 ${esc(r.comment)}</div>` : ''}
+              ${stateBadge(l, i)}
+            </button>`;
+          }).join('')}
+        </div>
+      </section>`;
+    }
+
+    // ---------- екран 3: рівень ----------
+    function renderLevel(i) {
+      if (!unlocked(i)) return toast('Спершу пройди попередній рівень');
+      const L = LEVELS[i];
+      view = { name: 'level', i, pos: view.pos, files: [] }; head();
+      const tpl = document.getElementById('lvl-' + L.id).content.cloneNode(true);
+      const shoot = tpl.querySelector('[data-shoot]'); if (shoot) shoot.remove();
+      const tagCls = L.tag === 'Практика' ? 'solo' : L.tag === 'Разом' ? 'together' : L.tag === 'Фінал' ? 'game' : '';
+      app.innerHTML = `<section class="screen">
+        <div class="slide-header">
+          <div>
+            <div class="tag-row"><div class="slide-step-tag ${tagCls}">Рівень ${i + 1} із ${LEVELS.length} · ${esc(L.tag)}</div><div class="slide-step-tag pts">⭐ ${L.points} балів</div></div>
+            <h2 class="slide-title"><span class="orange-slash">/</span>${L.icon} ${esc(L.title)}</h2>
+          </div>
+          <button class="nav-btn ghost" data-go="map">← Карта уроку</button>
+        </div>
+        <div id="lvl-content"></div>
+        <div class="task ${L.type}" id="task"></div>
+        <div class="bottom-nav">
+          <button class="nav-btn" ${i ? `data-lvl="${i - 1}"` : 'data-go="map"'}>← ${i ? 'Попередній рівень' : 'Карта'}</button>
+          <button class="nav-btn primary" id="next-btn">${i < LEVELS.length - 1 ? 'Наступний рівень →' : '🏁 Підсумок'}</button>
+        </div>
+      </section>`;
+      const content = $('#lvl-content'); content.appendChild(tpl); decorate(content);
+      view.shoot = shoot ? shoot.outerHTML : '';
+      $('#next-btn').addEventListener('click', () => {
+        if (!lvState(L.id)) return toast(L.type === 'quiz' ? 'Спершу пройди тест унизу' : 'Спершу надішли скрін унизу');
+        if (i < LEVELS.length - 1) renderLevel(i + 1); else renderFinal();
+      });
+      buildTask();
+      window.scrollTo({ top: 0 });
+      where(i, 'read');
+      // учень дійшов до завдання — «виконує»
+      const task = $('#task');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((ents) => { if (ents.some((e) => e.isIntersecting) && view.name === 'level' && view.i === i) { where(i, 'task'); io.disconnect(); } }, { threshold: .25 });
+        io.observe(task); view.io = io;
+      }
+    }
+    function refreshTask() { if (view.name === 'level') buildTask(true); }
+    function buildTask(soft) {
+      const L = LEVELS[view.i];
+      $('#next-btn').disabled = !lvState(L.id);
+      if (L.type === 'quiz') return buildQuiz(L, soft);
+      buildPhoto(L);
+    }
+
+    // --- тест ---
+    function buildQuiz(L, soft) {
+      const box = $('#task'); const r = lvState(L.id) || (S.quiz && S.quiz[L.id] != null ? { st: 'passed', pts: quizPoints(L.points, S.quiz[L.id]), mist: S.quiz[L.id], local: true } : null);
+      if (soft && box.dataset.built) { const st = box.querySelector('#quiz-status'); if (st) st.innerHTML = quizStatus(L, r); return; }
+      box.dataset.built = 1;
+      const qs = QUIZ[L.id];
+      box.innerHTML = `<h3>🧩 Тест рівня <span class="quiz-score" id="qscore">0 / ${qs.length}</span></h3>
+        <p class="sub">Обери правильну відповідь. Без помилок — ${L.points} балів, кожна помилка −2 (але не менше ${Math.ceil(L.points / 2)}). Зараховується перша спроба.</p>
+        <div id="quiz-status">${quizStatus(L, r)}</div>
+        <div class="quiz-grid">${qs.map((q, n) => `<div class="quiz-q" data-n="${n}"><div class="qq-n">${n + 1}</div><div class="qq-t">${q.q}</div>
+          <div class="qq-opts">${q.o.map((o, k) => `<button type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div><div class="qq-ex">💡 ${esc(q.ex)}</div></div>`).join('')}</div>`;
+      let right = 0, mistakes = 0;
+      box.querySelectorAll('.quiz-q').forEach((qEl) => {
+        const q = qs[+qEl.dataset.n];
+        qEl.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+          if (qEl.classList.contains('done')) return;
+          where(view.i, 'task');
+          if (+b.dataset.k === q.ok) {
+            b.classList.add('ok'); qEl.classList.add('done'); right++;
+            $('#qscore').textContent = `${right} / ${qs.length}`;
+            if (right === qs.length) finishQuiz(L, mistakes);
+          } else if (!b.classList.contains('bad')) { b.classList.add('bad'); mistakes++; }
+        }));
+      });
+    }
+    function quizStatus(L, r) {
+      if (!r) return '';
+      return `<div class="status-box ok">✅ Тест зараховано: <b>+${r.pts} балів</b>${r.mist ? ` (помилок: ${r.mist})` : ' — без жодної помилки!'}${r.local ? ' · надішлеться, щойно зʼявиться звʼязок' : ''}. Можеш пройти ще раз для тренування — бали не зміняться.</div>`;
+    }
+    function finishQuiz(L, mistakes) {
+      if (lvState(L.id)) { toast('Тренування завершено 👍'); return; }
+      const pts = quizPoints(L.points, mistakes);
+      toast(`🎉 Тест пройдено: +${pts} балів`);
+      queueQuiz(L.id, mistakes);
+      $('#quiz-status').innerHTML = quizStatus(L, { pts, mist: mistakes, local: !ONLINE });
+      $('#next-btn').disabled = false;
+    }
+
+    // --- фото ---
+    function fileUrl(f) { return `/api/file?id=${encodeURIComponent(S.id)}&f=${encodeURIComponent(f)}`; }
+    function fmtTime(t) { const d = new Date(t); return d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' }); }
+    function buildPhoto(L) {
+      const box = $('#task'); const r = lvState(L.id);
+      const canSend = !r || r.st !== 'approved';
+      let status = '';
+      if (r && r.st === 'pending') status = `<div class="status-box pending">⏳ <b>Надіслано на перевірку</b> о ${fmtTime(r.at)}. Можеш іти далі — бали зʼявляться, щойно адмін перевірить. Якщо забув щось, додай ще фото.</div>`;
+      if (r && r.st === 'returned') status = `<div class="status-box ret">↩ <b>Адмін повернув на доопрацювання.</b>${r.comment ? `<br>💬 ${esc(r.comment)}` : ''}<br>Виправ і надішли новий скрін.</div>`;
+      if (r && r.st === 'approved') status = `<div class="status-box ok">✅ <b>Зараховано: +${r.pts} із ${L.points} балів.</b>${r.comment ? `<br>💬 ${esc(r.comment)}` : ''}</div>`;
+      const sent = r && r.files && r.files.length ? `<div class="card-kicker" style="margin-top:4px">Ти надіслав(ла)</div><div class="thumbs">${r.files.map((x) => `<div class="thumb"><img src="${fileUrl(x.f)}" alt="Надіслане фото" data-zoom="${fileUrl(x.f)}"><div class="tm">${fmtTime(x.t)}</div></div>`).join('')}</div>` : '';
+      box.innerHTML = `<h3>📸 Здай етап</h3>
+        <p class="sub">Надішли скрін або фото екрана з результатом. Адмін перевірить і поставить до <b style="color:#fde68a">${L.points} балів</b>.</p>
+        ${view.shoot}
+        ${status}
+        ${canSend ? `<div class="drop" id="drop">
+          <div class="big">🖼️</div>
+          <div class="t1">Перетягни сюди, натисни, щоб вибрати, або сфотографуй</div>
+          <div class="t2">На компʼютері: <span class="kbd">Win</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span> (Mac: <span class="kbd">⌘</span>+<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">4</span>) — виділи область, потім <span class="kbd">Ctrl</span>+<span class="kbd">V</span> тут.<br>На телефоні — відкриється камера або галерея. До 3 фото за раз.</div>
+        </div>
+        <div class="thumbs" id="new-thumbs"></div>
+        <textarea class="inp" id="note" maxlength="300" placeholder="Коментар для адміна (необовʼязково): що вийшло, що не вийшло"></textarea>
+        <div class="task-actions"><button class="nav-btn primary big" id="send" disabled>📤 Надіслати на перевірку</button><span class="txt" id="send-msg"></span></div>` : ''}
+        ${sent ? `<div style="margin-top:18px">${sent}</div>` : ''}`;
+      if (!canSend) return;
+      const drop = $('#drop');
+      drop.addEventListener('click', () => $('#file').click());
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+      drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+      $('#send').addEventListener('click', () => sendPhotos(L));
+      drawNew();
+    }
+    function drawNew() {
+      const t = $('#new-thumbs'); if (!t) return;
+      t.innerHTML = view.files.map((d, k) => `<div class="thumb"><img src="${d}" alt="Нове фото" data-zoom="${d}"><button type="button" data-rm="${k}" title="Прибрати">✕</button></div>`).join('');
+      $('#send').disabled = !view.files.length;
+    }
+    async function addFiles(list) {
+      if (view.name !== 'level' || LEVELS[view.i].type !== 'photo' || !$('#drop')) return;
+      const imgs = Array.from(list || []).filter((f) => /^image\//.test(f.type));
+      if (!imgs.length) return toast('Це не зображення');
+      for (const f of imgs) {
+        if (view.files.length >= 3) { toast('Не більше 3 фото за раз'); break; }
+        try { view.files.push(await shrink(f)); } catch (e) { toast('Не вдалося відкрити фото'); }
+      }
+      where(view.i, 'task'); drawNew();
+    }
+    // зменшуємо фото до 1600 px і стискаємо в JPEG — швидко надсилається навіть із телефона
+    function shrink(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file); const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+        img.src = url;
+      });
+    }
+    async function sendPhotos(L) {
+      const b = $('#send'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Надсилаємо…';
+      try {
+        const j = await api('/api/upload', { id: S.id, level: L.id, images: view.files, note: $('#note').value });
+        view.files = []; ME = j.me; head(); buildTask(); toast('📤 Надіслано! Можна йти далі');
+      } catch (e) {
+        b.disabled = false; b.textContent = '📤 Надіслати на перевірку';
+        $('#send-msg').textContent = ONLINE ? '⚠️ ' + e.message : '⚠️ Немає звʼязку з сервером — спробуй ще раз за хвилину';
+      }
+    }
+    document.addEventListener('paste', (e) => {
+      const files = Array.from((e.clipboardData || {}).items || []).filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
+      if (files.length && view.name === 'level') { e.preventDefault(); addFiles(files); }
+    });
+    $('#file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+
+    // ---------- екран 4: підсумок ----------
+    function renderFinal() {
+      view = { name: 'final', pos: view.pos }; head(); where(null, 'final');
+      const total = ME ? ME.total : 0;
+      const pend = LEVELS.filter((l) => (lvState(l.id) || {}).st === 'pending');
+      const missing = LEVELS.filter((l) => !lvState(l.id));
+      app.innerHTML = `<section class="screen">
+        <div class="slide-header">
+          <div><div class="tag-row"><div class="slide-step-tag game">Фінал · Kahoot!</div></div>
+          <h2 class="slide-title"><span class="orange-slash">/</span>Мій підсумок</h2></div>
+          <button class="nav-btn ghost" data-go="map">← Карта уроку</button>
+        </div>
+        <div class="body cols-3">
+          <div class="stage" style="text-align:center;display:flex;flex-direction:column;gap:10px;justify-content:center">
+            <div class="card-kicker">Бали за урок</div>
+            <div class="big-score"><span class="highlight-gold">${total}</span><span style="color:var(--text-dim);font-size:.45em"> / ${MAX}</span></div>
+            ${pend.length ? `<div class="txt">⏳ На перевірці ще ${pend.length} ${pend.length === 1 ? 'етап' : 'етапи'} — бали додадуться автоматично.</div>` : ''}
+            ${missing.length ? `<div class="txt" style="color:#fca5a5">Ще не здано: ${missing.map((l) => esc(l.title)).join(', ')}</div>` : ''}
+          </div>
+          <div class="card">
+            <div class="card-kicker">По рівнях</div>
+            ${LEVELS.map((l) => { const r = lvState(l.id); const s = !r ? '—' : r.st === 'pending' ? '⏳' : r.st === 'returned' ? '↩' : `${r.pts}`; return `<div class="res-row"><span>${l.icon} ${esc(l.title)}</span><b>${s} / ${l.points}</b></div>`; }).join('')}
+            ${ME && ME.bonus ? `<div class="res-row"><span>🎁 Бонус від адміна</span><b>${ME.bonus > 0 ? '+' : ''}${ME.bonus}</b></div>` : ''}
+          </div>
+          <div class="stage" style="align-items:center;text-align:center;display:flex;flex-direction:column;gap:10px;justify-content:center">
+            <svg viewBox="0 0 120 120" width="100" height="100"><rect x="10" y="10" width="46" height="46" rx="10" fill="#ef4444"/><rect x="64" y="10" width="46" height="46" rx="10" fill="#0057b7"/><rect x="10" y="64" width="46" height="46" rx="10" fill="#f59e0b"/><rect x="64" y="64" width="46" height="46" rx="10" fill="#10b981"/><polygon points="33,22 45,44 21,44" fill="#fff"/><polygon points="87,20 99,33 87,46 75,33" fill="#fff"/><circle cx="33" cy="87" r="12" fill="#fff"/><rect x="76" y="76" width="22" height="22" fill="#fff"/></svg>
+            <div class="card-title">Kahoot! «Electron · Урок 7»</div>
+            <div class="txt">Відкрий <strong>kahoot.it</strong> і введи PIN, який покаже викладач.</div>
+            <a class="nav-btn primary" href="https://kahoot.it" target="_blank" rel="noopener">▶ kahoot.it</a>
+          </div>
+        </div>
+        <div class="slide-header" style="margin-top:10px"><h2 class="slide-title" style="font-size:clamp(20px,2vw,30px)"><span class="orange-slash">/</span>Домашнє завдання</h2></div>
+        <div class="body cols-3">
+          <div class="card" style="border-color:rgba(159,234,249,.5)"><div class="card-kicker" style="color:var(--react)">1 · Новий тип поля</div><ul class="clean">
+            <li>У <code>Field.jsx</code> — тип <code>color</code>: <code>&lt;input type="color"&gt;</code></li><li>У <code>clean</code> — перевірка, що значення схоже на <code>#rrggbb</code></li>
+            <li>Поле «Колір акценту» в схемі; колір застосовується до кнопок через CSS-змінну</li></ul></div>
+          <div class="card" style="border-color:rgba(16,185,129,.5)"><div class="card-kicker" style="color:#34d399">2 · Ще один проект</div><ul class="clean">
+            <li>Підключити модуль до <strong>другого</strong> свого застосунку</li><li>Щонайменше 3 власні поля, кожне реально щось змінює</li>
+            <li>Відкриття налаштувань з меню трею або гарячою клавішею</li></ul></div>
+          <div class="card" style="border-color:rgba(245,158,11,.5)"><div class="card-kicker">3 · ⭐ Для охочих</div><ul class="clean">
+            <li>Кнопка «Відкрити файл налаштувань»: канал IPC + <code>shell.showItemInFolder(FILE)</code></li>
+            <li>Групи полів: властивість <code>group</code> у схемі і заголовок над кожною групою</li>
+            <li>Експорт та імпорт <code>settings.json</code> через <code>dialog</code></li></ul></div>
+        </div>
+        <div class="body cols-2">
+          <div class="card"><div class="card-kicker">Сьогодні ми</div><ul class="clean">
+            <li>Зберегли налаштування у <code>settings.json</code> в папці <strong>userData</strong></li><li>Відкрили <strong>окреме вікно</strong> — одне на всю програму, з батьком</li>
+            <li>Побудували форму <strong>зі схеми</strong>: нове поле — один рядок</li><li>Розіслали зміни в <strong>усі вікна</strong> і застосували тему через <code>nativeTheme</code></li><li>Підключили модуль до <strong>свого проекту</strong></li></ul></div>
+          <div class="card"><div class="card-kicker">Корисні посилання</div><ul class="clean">
+            <li><a href="https://www.electronjs.org/docs/latest/api/native-theme" target="_blank" rel="noopener">nativeTheme</a> · <a href="https://www.electronjs.org/docs/latest/api/browser-window#parent-and-child-windows" target="_blank" rel="noopener">Parent and child windows</a></li>
+            <li><a href="https://www.electronjs.org/docs/latest/api/app#appgetpathname" target="_blank" rel="noopener">app.getPath('userData')</a> · <a href="https://www.electronjs.org/docs/latest/tutorial/ipc" target="_blank" rel="noopener">Inter-Process Communication</a></li>
+            <li><a href="https://electron-vite.org/guide/" target="_blank" rel="noopener">electron-vite</a></li></ul></div>
+        </div>
+      </section>`;
+      window.scrollTo({ top: 0 });
+    }
+
+    // ---------- дрібниці ----------
+    function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove(); return ok; }
+    }
+    document.addEventListener('click', async (e) => {
+      const go = e.target.closest('[data-go]');
+      if (go) { if (!ME) return; return go.dataset.go === 'final' ? renderFinal() : renderMap(); }
+      const lv = e.target.closest('[data-lvl]'); if (lv && !lv.disabled) return renderLevel(+lv.dataset.lvl);
+      const rm = e.target.closest('[data-rm]'); if (rm) { view.files.splice(+rm.dataset.rm, 1); return drawNew(); }
+      const z = e.target.closest('[data-zoom], img.shot');
+      if (z) { const lb = $('#lightbox'); lb.querySelector('img').src = z.dataset.zoom || z.src; lb.classList.add('open'); return; }
+      const cb = e.target.closest('.copy-btn');
+      if (cb) {
+        const win = cb.closest('.code-win'); let text = win.querySelector('pre.code').dataset.raw;
+        if (win.dataset.term) text = text.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#')).join('\n');
+        const ok = await copyText(text); cb.textContent = ok ? 'Скопійовано ✓' : 'Не вдалося'; setTimeout(() => (cb.textContent = 'Копіювати'), 1500); return;
+      }
+      const hint = e.target.closest('.hint'); if (hint) { hint.classList.add('open'); return; }
+      const st = e.target.closest('.step'); if (st) st.classList.toggle('done');
+    });
+    $('#lightbox').addEventListener('click', () => $('#lightbox').classList.remove('open'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lightbox').classList.remove('open'); });
+    $('#tb-who').addEventListener('click', () => { app.innerHTML = ''; renderStart(); });
+
+    // ---------- запуск ----------
+    (async function init() {
+      try { META = await api('/api/ping'); setNet(true); } catch (e) { setNet(false); }
+      listen();
+      if (S.name && S.group) {
+        try { ME = (await api('/api/me?id=' + encodeURIComponent(S.id))).me; }
+        catch (e) { try { ME = (await api('/api/hello', { id: S.id, name: S.name, group: S.group })).me; } catch (_) {} }
+      }
+      if (ME) { flushQuiz(); renderMap(); } else renderStart();
+    })();
+    setInterval(() => { if (ME && view.pos) report(); }, 45000); // «онлайн» для адміна
+  })();
+  </script>
+</body>
+</html>
